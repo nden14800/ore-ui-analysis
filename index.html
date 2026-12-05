@@ -4,18 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
-  <meta name="description" content="Minecraft統合版Ore UIの構造的課題と設計提言に関する非査読の技術分析ドラフト" />
-  <meta name="citation_title" content="Minecraft統合版「Ore UI」の構造的課題と設計提言" />
+  <meta name="description" content="Minecraft統合版Ore UIの公開記録にもとづく技術レビューと設計提案（非査読ドラフト）" />
+  <meta name="citation_title" content="Minecraft統合版「Ore UI」の公開記録レビュー" />
   <meta name="citation_author" content="個人による技術分析" />
   <meta name="citation_publication_date" content="2026/12/05" />
   <meta name="citation_public_url" content="" />
   <meta name="keywords" content="Minecraft Bedrock, Ore UI, React Facet, Fitts's Law, HCI" />
-  <title>Minecraft統合版「Ore UI」の構造的欠陥・セキュリティ境界・人間工学的検証および次世代UIアーキテクチャの提言 | 非査読・個人による技術分析ドラフト</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwQjVBNDYiLz48cGF0aCBkPSJNMTUgMTZoMjFhMTIgMTIgMCAwIDEgMTIgMTJ2MjFIMjdhMTIgMTIgMCAwIDAtMTItMTJ6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTI3IDI0djE5IiBzdHJva2U9IiMwQjVBNDYiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==" />
+  <title>Minecraft統合版「Ore UI」—公開記録にもとづく技術レビューと設計提案 | 非査読ドラフト</title>
 
   <!-- Google Fonts: Source Serif 4, Shippori Mincho B1, Zen Old Mincho, Plus Jakarta Sans, IBM Plex Sans JP, BIZ UDPGothic, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=BIZ+UDPGothic:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <!-- Bootstrap Icons Latest Version (v1.13.2) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css" />
@@ -82,13 +83,18 @@
   <style>
     :root {
       --font-scale: 1;
+      --reader-ink: #1f2937;
+      --reader-muted: #526071;
+      --reader-accent: #087354;
     }
 
+    html { font-size: calc(16px * var(--font-scale)); }
+
     body {
-      font-family: "Noto Serif JP", "Source Serif 4", serif;
-      font-size: calc(16px * var(--font-scale));
-      line-height: 1.95;
-      letter-spacing: 0.018em;
+      font-family: "Noto Sans JP", system-ui, sans-serif;
+      font-size: calc(17px * var(--font-scale));
+      line-height: 1.88;
+      letter-spacing: 0.012em;
       font-feature-settings: "palt" 1;
       font-variant-numeric: tabular-nums;
       text-rendering: optimizeLegibility;
@@ -96,11 +102,17 @@
       transition: background-color 0.28s ease, color 0.28s ease;
     }
 
+    h1, h2, h3, h4, .font-serif {
+      font-family: "Noto Serif JP", "Source Serif 4", Georgia, serif;
+      line-height: 1.5;
+      letter-spacing: 0.005em;
+    }
+
     /* Typography Preset 2: Full Scholarly Monograph Mincho */
     body.font-preset-serif {
       font-family: "Noto Serif JP", "Source Serif 4", Georgia, serif;
-      letter-spacing: 0.025em;
-      line-height: 1.96;
+      letter-spacing: 0.012em;
+      line-height: 1.92;
     }
 
     /* Typography Preset 3: Universal High-Legibility BIZ UDPGothic */
@@ -239,7 +251,7 @@
       background: rgba(113, 113, 122, 0.5);
     }
 
-    body.font-preset-sans { font-family: "Noto Sans JP", "Plus Jakarta Sans", sans-serif; line-height: 1.85; }
+    body.font-preset-sans { font-family: "Noto Sans JP", system-ui, sans-serif; line-height: 1.88; letter-spacing: 0.012em; }
     body.font-preset-universal { font-family: "BIZ UDPGothic", "Noto Sans JP", sans-serif; }
     .paper-body p { text-align: justify; text-justify: inter-character; text-indent: 1em; }
     .paper-body h3 { margin-top: 1.6rem; }
@@ -285,7 +297,50 @@
     }
 
     /* Paper-like body text */
-    .paper-body p { text-align: justify; text-justify: inter-character; }
+    .paper-body p { text-align: left; text-justify: auto; }
+
+    /* Editorial surface and responsive reading controls */
+    html { scroll-padding-top: 5.5rem; }
+    body { color: var(--reader-ink); }
+    .dark body { color: #e5e7eb; }
+    .paper-body, main > article { overflow-wrap: anywhere; }
+    .paper-body p { max-width: 76ch; }
+    .cite-ref { min-height: 28px; display: inline-flex; align-items: center; }
+    .reader-size-control input[type="range"] { accent-color: #087354; }
+    .reader-size-control output { min-width: 3.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+    .ref-search:focus-visible { outline: 2px solid #087354; outline-offset: 2px; }
+    #refs-result-count { font-variant-numeric: tabular-nums; }
+    #lab-katex-output { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+    .evidence-label { font-size: 0.72rem; line-height: 1.4; }
+    .evidence-direct { color: #075e46; background: #e8f4ee; }
+    .evidence-secondary { color: #854d0e; background: #fff3d8; }
+    .evidence-hypothesis { color: #6b3fa0; background: #f2eafd; }
+    .dark .evidence-direct { color: #a7f3d0; background: #103b32; }
+    .dark .evidence-secondary { color: #fde68a; background: #422f12; }
+    .dark .evidence-hypothesis { color: #ddd6fe; background: #31204b; }
+    .method-card { border-top: 3px solid #087354; }
+    @media (max-width: 640px) {
+      body { font-size: calc(16px * var(--font-scale)); line-height: 1.82; }
+      #reader-settings-popover { position: fixed; top: 4.25rem; left: 0.75rem; right: 0.75rem; width: auto; max-height: calc(100dvh - 5rem); overflow-y: auto; }
+      #quick-nav-dock { right: 0.65rem; bottom: max(0.65rem, env(safe-area-inset-bottom)); gap: 0; padding: 0.25rem; }
+      #quick-nav-dock .quick-nav-link { display: none; }
+      #quick-nav-dock #reading-pct-pill { display: none; }
+      #paper-container { padding-left: 0.8rem; padding-right: 0.8rem; }
+      #paper-container > header { border-radius: 1rem; padding: 1.2rem; }
+      #paper-container h1 { font-size: clamp(1.55rem, 7vw, 2rem); line-height: 1.48; }
+      #paper-container main > article { padding: 1.2rem; border-radius: 1rem; }
+      #masthead-full-title, #masthead-kicker { display: none; }
+      #masthead-short-title { display: inline; }
+      #masthead-actions { gap: 0.3rem; }
+      #masthead-actions > button { min-width: 2.7rem; min-height: 2.7rem; justify-content: center; padding-left: 0.55rem; padding-right: 0.55rem; }
+      #open-summary-btn span, #open-search-btn .search-label, #open-notes-btn .notes-label { display: none; }
+      #open-search-btn kbd { display: none; }
+      .paper-body p { text-align: left; }
+    }
+
+    @media (min-width: 641px) {
+      #masthead-short-title { display: none; }
+    }
 
     /* Print Styling */
     @page { size: A4; margin: 18mm 16mm; }
@@ -306,7 +361,7 @@
   </style>
 </head>
 
-<body class="bg-journal-bg text-journal-ink dark:bg-scholarDark-bg dark:text-scholarDark-ink academic-surface selection:bg-emerald-600/20 selection:text-emerald-900 dark:selection:text-emerald-200">
+<body class="font-preset-sans bg-journal-bg text-journal-ink dark:bg-scholarDark-bg dark:text-scholarDark-ink academic-surface selection:bg-emerald-600/20 selection:text-emerald-900 dark:selection:text-emerald-200">
 
   <a href="#paper-container" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-2 focus:rounded-lg focus:bg-emerald-700 focus:text-white">本文へスキップ</a>
   <div class="max-w-[1320px] mx-auto px-4 pt-4 text-xs text-rose-800 dark:text-rose-300 no-print">
@@ -324,11 +379,11 @@
   <div id="toast-container" class="fixed bottom-20 right-6 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
 
   <!-- Bottom-Right Floating Quick-Navigation Dock -->
-  <div class="fixed bottom-5 right-5 z-40 flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-journal-sheet/95 dark:bg-scholarDark-sheet/95 border border-journal-border dark:border-scholarDark-border shadow-xl backdrop-blur-md text-xs no-print">
+  <div id="quick-nav-dock" class="fixed bottom-5 right-5 z-40 flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-journal-sheet/95 dark:bg-scholarDark-sheet/95 border border-journal-border dark:border-scholarDark-border shadow-xl backdrop-blur-md text-xs no-print">
     <span id="reading-pct-pill" class="px-2 py-1 font-mono text-[11px] font-semibold text-emerald-800 dark:text-emerald-300 bg-emerald-700/10 rounded-lg">0%</span>
-    <a href="#sec-5" class="px-2.5 py-1 rounded-lg hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle text-stone-700 dark:text-slate-300 font-medium transition-colors" title="UI比較シミュレータへ移動">比較UI</a>
-    <a href="#katex-lab-anchor" class="px-2.5 py-1 rounded-lg hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle text-stone-700 dark:text-slate-300 font-medium transition-colors" title="KaTeX数理ラボへ移動">数理ラボ</a>
-    <a href="#sec-9" class="px-2.5 py-1 rounded-lg hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle text-stone-700 dark:text-slate-300 font-medium transition-colors" title="一次リンク集へ移動">リンク集</a>
+    <a href="#sec-5" class="quick-nav-link px-2.5 py-1 rounded-lg hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle text-stone-700 dark:text-slate-300 font-medium transition-colors" title="UI比較シミュレータへ移動">比較UI</a>
+    <a href="#katex-lab-anchor" class="quick-nav-link px-2.5 py-1 rounded-lg hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle text-stone-700 dark:text-slate-300 font-medium transition-colors" title="KaTeX数理ラボへ移動">数理ラボ</a>
+    <a href="#sec-9" class="quick-nav-link px-2.5 py-1 rounded-lg hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle text-stone-700 dark:text-slate-300 font-medium transition-colors" title="参考文献・関連資料へ移動">参考資料</a>
     <button id="scroll-top-btn" class="p-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white transition-colors" aria-label="ページ上部へ戻る" title="ページ上部へ戻る">
       <i class="bi bi-arrow-up"></i>
     </button>
@@ -337,9 +392,10 @@
   <!-- Full-Text Search & Instant Jump Modal (Ctrl+K) -->
   <div id="search-modal" class="fixed inset-0 z-50 hidden items-start justify-center pt-14 sm:pt-20 p-4 bg-black/55 backdrop-blur-sm no-print" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
     <div id="search-modal-card" class="w-full max-w-2xl rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border shadow-2xl overflow-hidden transform transition-all duration-200 scale-95 opacity-0">
+      <h2 id="search-modal-title" class="sr-only">全文検索と章へのクイックジャンプ</h2>
       <div class="flex items-center gap-3 px-4 py-3.5 border-b border-journal-border dark:border-scholarDark-border bg-journal-subtle dark:bg-scholarDark-subtle">
         <i class="bi bi-command text-emerald-700 dark:text-emerald-400"></i>
-        <input id="paper-search-input" type="text" placeholder="全文検索・章ジャンプ・コマンド実行（例: MCPE-223293, content.zipe, 27.0.20, Fitts...）" class="w-full bg-transparent text-sm focus:outline-none text-stone-900 dark:text-white placeholder:text-stone-400" />
+        <input id="paper-search-input" type="text" aria-label="全文検索・章ジャンプ・コマンド" placeholder="全文検索・章ジャンプ・コマンド実行（例: MCPE-223293, content.zipe, 27.0.20, Fitts...）" class="w-full bg-transparent text-sm focus:outline-none text-stone-900 dark:text-white placeholder:text-stone-400" />
         <kbd class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-slate-800 border border-journal-border dark:border-slate-700 text-stone-500">ESC</kbd>
         <button id="close-search-modal" class="p-1 rounded-lg text-stone-500 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white" aria-label="検索を閉じる">
           <i class="bi bi-x-lg"></i>
@@ -394,7 +450,7 @@
       <div class="flex items-center justify-between px-5 py-3.5 border-b border-journal-border dark:border-scholarDark-border bg-journal-subtle dark:bg-scholarDark-subtle">
         <div class="flex items-center gap-2 font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
           <i class="bi bi-journal-check"></i>
-          <span id="citation-modal-title">VERIFIED PRIMARY SOURCE RECORD</span>
+          <span id="citation-modal-title">SOURCE RECORD • 確認範囲を表示</span>
         </div>
         <button id="close-citation-modal" class="p-1.5 rounded-lg text-stone-500 hover:text-stone-900 dark:text-slate-400 dark:hover:text-white transition-colors" aria-label="閉じる">
           <i class="bi bi-x-lg"></i>
@@ -426,24 +482,24 @@
         <div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20">
           <div class="flex items-center gap-2 font-bold text-rose-800 dark:text-rose-300 mb-1.5">
             <i class="bi bi-exclamation-octagon-fill"></i>
-            <span>公開情報から確認できた現行Ore UIの主な課題（一部は仮説）</span>
+            <span>公開記録にある報告と、本稿で未検証の論点</span>
           </div>
           <ul class="space-y-1.5 text-stone-700 dark:text-slate-300 text-sm">
-            <li><strong>1. Webオーバーレイ実行負荷：</strong>Coherent Gameface＋React Facetは標準React比約8%高速化されたが、C++ネイティブJSON UI比で高負荷であり、Switch（<code class="font-mono text-xs">MCPE-177148</code>）・全般遅延（<code class="font-mono text-xs">MCPE-241962</code>）・画面端ボタン遅延（<code class="font-mono text-xs">MCPE-240822</code>）を引き起こす。</li>
-            <li><strong>2. フィッツの法則への逆行と商業導線偏重：</strong>2026年9月30日公開・Preview 26.70.24実装のメインメニュー（Feedback <code class="font-mono text-xs">#49156372380685</code> / <code class="font-mono text-xs">#50337457531277</code>）ではロゴが消失（<code class="font-mono text-xs">#49359926354445</code>）し、設定ボタンが右上隅へ縮小された一方、Marketplaceと更衣室が主役に配置された。</li>
-            <li><strong>3. 特権Webランタイムのセキュリティ境界欠陥：</strong>2026年11月発覚の <code class="font-mono text-xs">content.zipe</code> 脆弱性（v26.52〜26.63、ホットフィックス26.65修正）で、リソースパック経由のOre UIスクリプト改ざんによるワールド削除・任意URI実行リスクが露呈した。</li>
-            <li><strong>4. 進行不能ソフトロックの多発：</strong>起動不能（<code class="font-mono text-xs">MCPE-242746</code>）、接続エラー後復帰ソフトロック（<code class="font-mono text-xs">MCPE-240897</code>）、Switch Proコン入力喪失（<code class="font-mono text-xs">MCPE-241768</code>）などC++監視不在による停止が発生。</li>
-            <li><strong>5. カスタマイズ文化の喪失：</strong>JSバンドル固定（<code class="font-mono text-xs">MCPE-179886</code>）によりダークモードやJava風UIパックが封鎖された。</li>
-            <li><strong>6. インゲームコンテナ画面への波及懸念：</strong>開発中のインベントリ／チェスト画面（WIP Ore UI Container）がGamefaceのまま実装されると戦闘・クラフトの即時応答性が損なわれる。</li>
+            <li><strong>1. 性能に関する記録：</strong>公開更新履歴・イシューにはUIのロードや応答に関する記載がある。異なるUI方式を同条件で比較した本稿の実機計測はない。</li>
+            <li><strong>2. メニュー案への意見：</strong>公開フィードバック投稿にはロゴ、設定ボタン、Marketplace等への意見がある。投稿を利用者全体の代表やFittsの法則による実測とみなさない。</li>
+            <li><strong>3. セキュリティ報道：</strong><code class="font-mono text-xs">content.zipe</code> に関する報道を紹介するが、攻撃経路や影響範囲の再現・独立検証は行っていない。</li>
+            <li><strong>4. 読み込み・復帰の報告：</strong>関連チケットに個別の報告がある。共通原因、発生頻度、全機種への一般化は本稿から判断できない。</li>
+            <li><strong>5. カスタマイズ：</strong>公開イシューにはリソースパックでのUI変更に関する要望・報告がある。利用可能な拡張範囲の詳細は各ビルドで要確認。</li>
+            <li><strong>6. コンテナ画面：</strong>開発中とされる画面は報道・紹介資料に基づく話題であり、最終仕様や実機性能は未確認。</li>
           </ul>
         </div>
         <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
           <div class="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300 mb-1.5">
             <i class="bi bi-diagram-3-fill"></i>
-            <span>次世代「Ore UI 2.0」への具体的解決策</span>
+            <span>今後比較・検証できる設計案</span>
           </div>
           <p class="text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-            状態管理（<code class="font-mono text-xs">@react-facet</code>）と描画層を分離して<strong>RenderDragon直結のGPUインスタンシング描画</strong>へ移行し、<strong>権限分離された公式UIテーマスキーマ（<code class="font-mono text-xs">ui_theme.json</code>）</strong>、<strong>入力デバイス適応型密度</strong>、および<strong>C++ Watchdog自動復旧機構</strong>を実装すべきである。
+            状態管理と描画層の分離、権限を限定した宣言的テーマ、入力方式に応じた情報密度、障害時の復帰手順は設計候補である。実装可能性と効果は、対象ビルド・端末を明示した試作と評価で確かめる必要がある。
           </p>
         </div>
       </div>
@@ -468,21 +524,20 @@
           <i class="bi bi-journal-text"></i>
         </span>
         <div class="truncate">
-          <div class="font-latinSerif italic text-xs text-stone-500 dark:text-slate-400 truncate">
+          <div id="masthead-kicker" class="font-latinSerif italic text-xs text-stone-500 dark:text-slate-400 truncate">
             非査読ドラフト • 2026年12月
           </div>
-          <div class="font-serif font-bold text-xs sm:text-sm truncate">
-            Minecraft統合版「Ore UI」の構造的欠陥・セキュリティ境界・人間工学的検証
-          </div>
+          <div id="masthead-full-title" class="font-serif font-bold text-xs sm:text-sm truncate">Minecraft統合版「Ore UI」公開記録レビュー</div>
+          <div id="masthead-short-title" class="font-sans font-bold text-sm truncate">Ore UI 技術レビュー</div>
         </div>
       </div>
 
       <!-- Streamlined Primary Action Controls + Reader Settings Popover -->
-      <div class="flex items-center gap-2 shrink-0 relative">
+      <div id="masthead-actions" class="flex items-center gap-2 shrink-0 relative">
         <!-- Search -->
         <button id="open-search-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-journal-border dark:border-scholarDark-border bg-journal-subtle/70 dark:bg-scholarDark-subtle/70 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors" title="論文全文検索 (Ctrl+K)">
           <i class="bi bi-search text-emerald-700 dark:text-emerald-400"></i>
-          <span class="hidden sm:inline">全文検索</span>
+          <span class="search-label hidden sm:inline">全文検索</span>
           <kbd class="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono rounded bg-white dark:bg-slate-800 border border-journal-border dark:border-slate-700 text-stone-400">Ctrl+K</kbd>
         </button>
 
@@ -495,7 +550,7 @@
         <!-- Research Notes -->
         <button id="open-notes-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border border-journal-border dark:border-scholarDark-border hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors" title="研究ノート・メモ">
           <i class="bi bi-journal-bookmark text-emerald-700 dark:text-emerald-400"></i>
-          <span class="hidden md:inline">ノート</span>
+          <span class="notes-label hidden md:inline">ノート</span>
           <span id="notes-count-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-700/15 text-emerald-800 dark:text-emerald-300">0</span>
         </button>
 
@@ -513,7 +568,7 @@
             <div class="font-mono text-[10.5px] font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400">本文書体プリセット</div>
             <div class="grid grid-cols-1 gap-1.5">
               <button data-font-preset="sans" class="font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-700 text-white font-medium text-left transition-colors">
-                <span>ゴシック（Noto Sans JP）</span>
+                <span>本文標準（Noto Sans JP）</span>
                 <i class="bi bi-check2"></i>
               </button>
               <button data-font-preset="serif" class="font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left transition-colors">
@@ -528,11 +583,11 @@
           <!-- Font Size -->
           <div class="space-y-1.5 pt-2 border-t border-journal-border dark:border-scholarDark-border">
             <div class="font-mono text-[10.5px] font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400">文字サイズ倍率</div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button data-font-scale="0.92" class="font-scale-btn py-1.5 rounded-lg font-mono border border-journal-border dark:border-slate-700 text-stone-600 dark:text-slate-300">92%</button>
-              <button data-font-scale="1" class="font-scale-btn py-1.5 rounded-lg font-mono bg-emerald-700 text-white font-semibold">100%</button>
-              <button data-font-scale="1.08" class="font-scale-btn py-1.5 rounded-lg font-mono border border-journal-border dark:border-slate-700 text-stone-600 dark:text-slate-300">108%</button>
+            <div class="reader-size-control flex items-center gap-3 pt-1">
+              <input id="font-scale-slider" type="range" min="100" max="200" step="5" value="100" class="w-full" aria-label="本文文字サイズ" aria-valuetext="100%" />
+              <output id="font-scale-value" for="font-scale-slider" class="font-mono font-semibold text-emerald-800 dark:text-emerald-300">100%</output>
             </div>
+            <p class="text-[11px] text-stone-500 dark:text-slate-400">100〜200%で調整できます。レイアウトは画面幅に合わせて折り返します。</p>
           </div>
 
           <!-- Layout & Column Mode -->
@@ -589,19 +644,19 @@
         <div class="flex flex-wrap items-center gap-2 font-mono">
           <span class="px-2.5 py-1 rounded bg-emerald-700 text-white font-semibold tracking-wider">TECHNICAL ANALYSIS（非査読ドラフト）</span>
           <span class="px-2.5 py-1 rounded bg-journal-subtle dark:bg-scholarDark-subtle text-stone-600 dark:text-slate-300 border border-journal-border dark:border-scholarDark-border">
-            掲載誌・DOIなし（非公開ドラフト）
+            掲載誌・DOIなし（公開リポジトリ上の非査読ドラフト）
           </span>
         </div>
         <div class="font-latinSerif italic text-sm text-stone-500 dark:text-slate-400">
-          作成日: 2026年12月5日（非公開ドラフト）
+          作成日: 2026年12月5日（公開リポジトリ上の非査読ドラフト）
         </div>
       </div>
 
       <h1 class="font-serif font-extrabold text-2xl sm:text-3xl lg:text-[2.35rem] leading-[1.36] tracking-tight text-stone-900 dark:text-white mb-4">
-        Minecraft統合版（Bedrock Edition）における「Ore UI」の構造的欠陥・セキュリティ境界・人間工学的検証および次世代UIアーキテクチャの提言
+        Minecraft統合版（Bedrock Edition）「Ore UI」— 公開記録にもとづく技術レビューと設計提案
       </h1>
       <p class="font-latinSerif italic text-lg sm:text-xl text-stone-600 dark:text-slate-300 mb-6 leading-snug">
-        Empirical Investigation of Frame-Budget Overhead, Fitts's Law Spatial Ergonomics, Privilege Boundaries, and Ecosystem Lockout in Minecraft Bedrock’s Ore UI (v1.19.70–v26.70), and a Hybrid GPU-Native Redesign
+        A Documentary Review of Public Issue Records, Interface Ergonomics, Security Boundaries, and a Hybrid Redesign Proposal for Minecraft Bedrock’s Ore UI
       </p>
 
       <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-journal-border dark:border-scholarDark-border text-sm">
@@ -620,9 +675,7 @@
           <div class="font-mono text-xs font-bold uppercase tracking-widest text-emerald-800 dark:text-emerald-400">
             Abstract / 研究要旨　<span id="reading-time" class="normal-case tracking-normal text-stone-500 dark:text-slate-400"></span>
           </div>
-          <p class="academic-dropcap text-sm sm:text-[0.96rem] text-stone-800 dark:text-slate-200 leading-[1.92] text-justify">
-            Mojang Studiosはクロスプラットフォーム開発の集約を目的に、Minecraft統合版（Bedrock Edition）の画面基盤を従来のC++データ駆動型「JSON UI」から、Coherent Labs社のHTML5ゲームUIミドルウェア「Gameface」および状態管理ライブラリ「React Facet（<code class="font-mono text-xs">@react-facet</code>）」に基づく<strong>「Ore UI」</strong>へ移行した。しかし、ワールド新規作成画面（2023年）からプレイ画面（2025年3月・v1.21.60）、設定・ポーズ画面（2026年・v26.0〜）、メインメニュー刷新プレビュー（2026年9月30日公開・Preview 26.70.24実装・Feedback <code class="font-mono text-xs">#49156372380685</code> / <code class="font-mono text-xs">#50337457531277</code>）に至る過程で、Mojiraバグトラッカー（<code class="font-mono text-xs">MCPE-180677</code>, <code class="font-mono text-xs">MCPE-177148</code>, <code class="font-mono text-xs">MCPE-241962</code>, <code class="font-mono text-xs">MCPE-223293</code>, <code class="font-mono text-xs">MCPE-240897</code>, <code class="font-mono text-xs">MCPE-242746</code>）に記録された描画遅延・判定欠落・進行不能ソフトロックが継続発生した。さらに2026年11月には、リソースパック内の <code class="font-mono text-xs">content.zipe</code> を介して特権WebランタイムであるOre UIスクリプトを書き換えられる深刻な脆弱性（v26.52〜26.63、ホットフィックスv26.65修正）も露呈した。本研究では、フレーム予算制約、フィッツの法則、および特権分離モデルによる定量的検証を行い、宣言的状態管理を維持しつつ描画層をRenderDragon直結のGPUインスタンシングへ分離し、権限分離された公式テーマスキーマ（<code class="font-mono text-xs">ui_theme.json</code>）を備えた<strong>「Ore UI 2.0」</strong>を提言する。
-          </p>
+          <p class="academic-dropcap text-sm sm:text-[0.96rem] text-stone-800 dark:text-slate-200 leading-[1.92] text-justify">本稿は、Minecraft Bedrock EditionのOre UIについて、公開された公式更新履歴、公開イシュートラッカー、技術文書、およびコミュニティ報告を資料ベースで整理し、設計上の論点と改善案を提示する非査読レビューである。公開記録には描画遅延、入力判定、復帰不能状態に関する報告がある一方、それらの記録だけでは発生頻度、全機種への一般化、あるいは根本原因までは確定できない。図表に置いたミリ秒値・端末係数・操作距離は説明用の仮定であり、実機計測結果ではない。フィッツの法則などは設計を検討する枠組みとして用い、現行UIの定量評価とは区別する。最後に、状態管理と描画の分離、入力環境への適応、宣言的テーマ拡張を柱とする「Ore UI 2.0」を検討可能な設計提案として示す。</p>
         </div>
 
         <div class="lg:col-span-4 rounded-xl bg-journal-subtle dark:bg-scholarDark-subtle border border-journal-border dark:border-scholarDark-border p-4 space-y-4 text-xs">
@@ -652,7 +705,7 @@
     <!-- Two-Column Academic Grid: Sticky Outline + Article Body -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-      <!-- Left Academic Navigation & Verified Evidence Index -->
+      <!-- Left Navigation & Source Index -->
       <aside class="lg:col-span-3 lg:sticky lg:top-20 space-y-5 no-print">
         <nav class="rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border p-4 shadow-sm" aria-label="論文目次">
           <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-stone-500 dark:text-slate-400 pb-2.5 mb-2.5 border-b border-journal-border dark:border-scholarDark-border flex items-center justify-between">
@@ -663,23 +716,23 @@
             <li><a href="#sec-1" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">1. 序論と研究設問 (RQ1–RQ4)</a></li>
             <li><a href="#sec-2" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">2. 技術構造・SVG構成図・移行史</a></li>
             <li><a href="#sec-3" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">3. KaTeX数理モデルと機種別性能</a></li>
-            <li><a href="#sec-4" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">4. 6大欠陥・脆弱性・全10画面監査</a></li>
+            <li><a href="#sec-4" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">4. 公開報告・セキュリティ報道</a></li>
             <li><a href="#sec-5" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">5. 対話型UI比較＆KaTeX数理ラボ</a></li>
             <li><a href="#sec-6" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">6. 次世代「Ore UI 2.0」設計仕様</a></li>
             <li><a href="#sec-7" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">7. 考察・妥当性への脅威・結論</a></li>
             <li><a href="#sec-8" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">8. よくある質問（厳選7問）</a></li>
-            <li><a href="#sec-9" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">9. 参考文献・一次リンク集 (22件)</a></li>
+            <li><a href="#sec-9" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">9. 参考文献・関連資料 (26件)</a></li>
             <li><a href="#sec-10" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">10. 出典の検証記録・改訂履歴</a></li>
           </ul>
         </nav>
 
-        <!-- Verified Mojira & Feedback Quick Index -->
+        <!-- Public Issue & Feedback Quick Index -->
         <div class="rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border p-4 shadow-sm space-y-2.5 text-xs">
           <div class="font-mono text-[11px] font-bold uppercase tracking-widest text-stone-500 dark:text-slate-400 flex items-center justify-between">
-            <span>PRIMARY EVIDENCE INDEX</span>
+            <span>PUBLIC SOURCE QUICK LOOKUP</span>
             <i class="bi bi-database-check text-emerald-700 dark:text-emerald-400"></i>
           </div>
-          <p class="text-[11px] text-stone-500 dark:text-slate-400">クリックで一次検証記録と公式URLを表示：</p>
+          <p class="text-[11px] text-stone-500 dark:text-slate-400">クリックで資料の種別・確認範囲・参照先を表示：</p>
           <div class="flex flex-wrap gap-1.5 font-mono text-[11px]">
             <button data-cite="MCPE-180677" class="cite-ref bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/25 hover:bg-rose-500/20">MCPE-180677</button>
             <button data-cite="MCPE-177148" class="cite-ref bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/25 hover:bg-rose-500/20">MCPE-177148</button>
@@ -724,7 +777,7 @@
               Minecraft統合版（Bedrock Edition）は、Windows PC、PlayStation 4/5、Xbox Series X|S、Nintendo Switch、ならびにiOS/Androidという極めて異質なハードウェア演算性能と入力モダリティ（マウス・キーボード、ゲームパッド、静電容量式タッチパネル）を単一のC++コードベースでサポートするリアルタイム3Dサンドボックスゲームである。長年にわたり、同作のユーザーインターフェースはエンジン内蔵のC++データ駆動型レイアウトシステムである<strong>「JSON UI」</strong>によって描画されてきた。JSON UIは起動および画面遷移が極めて高速である一方、動的リストの生成や複雑な状態遷移を記述する際にC++側との密結合を要し、新規画面の実装コストが高いという開発上の課題を抱えていた<button data-cite="REACT-FACET" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[1]</button>。
             </p>
             <p>
-              この開発効率のボトルネックを解消すべく、Mojang Studiosは<em>Minecraft Legends</em>および<em>Minecraft Bedrock Edition</em>に向けて、Coherent Labs社のHTML5/CSS/JSベースゲームUIミドルウェア<strong>「Coherent Gameface」</strong>と、独自開発のオープンソース状態管理フレームワーク<strong>「React Facet（<code class="font-mono text-xs">@react-facet</code>）」</strong>を組み合わせた次世代UI基盤<strong>「Ore UI」</strong>を導入した<button data-cite="ORE-UI-REPO" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[2]</button>。しかし、2023年から2026年12月にかけて主要メニューが順次Ore UIへ置換され、さらにはインゲーム内のインベントリ・コンテナ画面への拡張実験（WIP Ore UI Container）が進行するにつれ、フレームレート低下・ヒットボックス判定欠落・操作手数増大・カスタマイズ文化の断絶・さらには特権Webランタイムに起因するセキュリティ境界の破綻までが現実の事象として顕在化した。本研究では以下の4つの研究設問（RQ1–RQ4）を設定し、定量的・構造的解明を行う。
+              技術資料では、Ore UIにCoherent GamefaceとReact Facet（<code class="font-mono text-xs">@react-facet</code>）が用いられている<button data-cite="ORE-UI-REPO" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[2]</button>。公開イシューや更新履歴には、特定ビルドにおけるUI関連の修正・報告が記録されている。ただし、それらだけでは問題の発生率、共通原因、他の画面への一般化は判断できない。本稿は公開記録の整理と設計案を示す文書レビューであり、実機ベンチマーク、脆弱性の再現、ユーザ調査は実施していない。
             </p>
           </div>
 
@@ -732,10 +785,24 @@
             <div class="font-mono text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
               FORMAL RESEARCH QUESTIONS (RQ1 – RQ4)
             </div>
-            <p><strong>RQ1（リアルタイム性能と入力境界）：</strong>React Facetによる最適化や2026年2月の整数倍スケーリング統合（v26.0）にもかかわらず、なぜOre UIは従来のJSON UIと比較して画面遷移遅延や入力ラグ・判定欠落（<code class="font-mono text-xs">MCPE-180677</code>, <code class="font-mono text-xs">MCPE-177148</code>, <code class="font-mono text-xs">MCPE-241962</code>, <code class="font-mono text-xs">MCPE-223293</code>）を引き起こすのか？</p>
-            <p><strong>RQ2（空間・認知人間工学）：</strong>タッチ操作を基準とした低密度レイアウトおよび商業導線（Marketplace／更衣室）の優先配置（Feedback <code class="font-mono text-xs">#49156372380685</code> / <code class="font-mono text-xs">#50337457531277</code>）は、フィッツの法則とKLM-GOMSモデルの観点から操作コストをどれだけ増大させているか？</p>
-            <p><strong>RQ3（セキュリティ境界とエコシステム遮断）：</strong>なぜ現行Ore UIは「正規リソースパックによる安全なテーマ改変（<code class="font-mono text-xs">MCPE-179886</code>）」を封鎖する一方で、2026年11月の <code class="font-mono text-xs">content.zipe</code> 脆弱性（v26.52〜26.63）のような不正スクリプト実行経路を生み出してしまったのか？</p>
-            <p><strong>RQ4（ハイブリッド再設計）：</strong>Mojangの宣言的UI開発資産（<code class="font-mono text-xs">@react-facet</code>）を活かしつつ、GPUネイティブ描画・デバイス適応密度・安全なテーマAPIを両立する具体的アーキテクチャはいかにあるべきか？</p>
+            <p><strong>RQ1（性能と入力）：</strong>公開資料には、どのビルド・操作・入力条件でUI関連の遅延や入力問題が記録されているか。原因を切り分けるにはどの計測が必要か？</p>
+            <p><strong>RQ2（空間・認知人間工学）：</strong>メニュー案に対する公開フィードバックを出発点に、フィッツの法則やKLM-GOMSを使ったタスク比較をどう設計できるか？本稿では実際の操作コストを測定しない。</p>
+            <p><strong>RQ3（セキュリティと拡張性）：</strong><code class="font-mono text-xs">MCPE-179886</code>等のUIカスタマイズ要望と、<code class="font-mono text-xs">content.zipe</code> に関する報道を踏まえ、実行可能コードと宣言的テーマデータをどう区別して評価できるか？</p>
+            <p><strong>RQ4（再設計の候補）：</strong><code class="font-mono text-xs">@react-facet</code>等の状態管理資産を維持する設計を含め、描画方式・入力密度・テーマ拡張を比較するための評価軸は何か？</p>
+          </div>
+
+          <div class="mt-7 rounded-xl border border-journal-border dark:border-scholarDark-border bg-white/70 dark:bg-slate-900/40 p-5 method-card">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 class="font-serif font-bold text-lg">1.2 資料の扱いと分析上の限界</h3>
+              <span class="evidence-label evidence-direct inline-flex rounded-full px-2.5 py-1 font-semibold">文書レビュー • 非査読</span>
+            </div>
+            <p class="text-sm text-stone-700 dark:text-slate-300 mb-4">分析対象は、本稿末尾に列挙した公開更新履歴・公開イシュー・技術資料・コミュニティ投稿です。URLの存在確認とページ本文の記述確認は別の作業として扱います。チケットの現況や数値を確認できない箇所は、確認済みの事実として扱わず、仮説または未検証として残します。選択された公開報告は自己選択された投稿であり、利用者全体の発生率を示す標本ではありません。</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="rounded-lg p-3 evidence-direct"><strong class="block mb-1">一次記録で確認</strong><span>公式更新履歴や公開仕様の本文で、対象の記述そのものを確認した範囲。</span></div>
+              <div class="rounded-lg p-3 evidence-secondary"><strong class="block mb-1">存在・要旨のみ確認</strong><span>URLの存在や二次資料の要約を確認。状態・票数・原因の独立照合は含まない。</span></div>
+              <div class="rounded-lg p-3 evidence-hypothesis"><strong class="block mb-1">仮定・設計提案</strong><span>未計測の数値モデル、因果説明、または将来案。実装済み・実証済みではない。</span></div>
+            </div>
+            <p class="text-xs text-stone-500 dark:text-slate-400 mt-3">コントラストと文字サイズの設計基準は <a class="text-emerald-800 dark:text-emerald-300 underline" href="#ref-23">WCAG 2.2 [23]</a>、文章と一瞥読みの設計参考は <a class="text-emerald-800 dark:text-emerald-300 underline" href="#ref-24">NN/g [24]</a> および <a class="text-emerald-800 dark:text-emerald-300 underline" href="#ref-25">[25]</a> を参照。</p>
           </div>
         </article>
 
@@ -751,16 +818,16 @@
             </div>
           </div>
           <h2 class="font-serif font-bold text-2xl sm:text-[1.75rem] mb-5 pb-3 border-b border-journal-border dark:border-scholarDark-border">
-            2. Ore UIの技術構造（Gameface / React Facet）と2023–2026年移行史
+            2. 公開資料にみるOre UIの技術構造と2023–2026年の更新記録
           </h2>
 
           <div class="space-y-4 text-stone-800 dark:text-slate-200 leading-[1.92] mb-6">
-            <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white">2.1 Coherent GamefaceとReact Facetの内部構造</h3>
+            <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white">2.1 Coherent GamefaceとReact Facetに関する公開資料</h3>
             <p>
-              Coherent LabsおよびMojangの技術報告によれば、Ore UIは標準的なWeb向けReact JSのボトルネックを回避するため、独自のカスタムレンダラーとObservableベースの状態管理<strong>React Facet</strong>を採用している<button data-cite="REACT-FACET" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[1]</button>。具体的には、(a) ブラウザ互換用のSyntheticEventを廃止してGamefaceネイティブイベントへ直結、(b) 文字列CSSパースを避ける数値ベースプロパティを持つ専用プリミティブ（<code class="font-mono text-xs">&lt;fast-div&gt;</code>, <code class="font-mono text-xs">&lt;fast-span&gt;</code>, <code class="font-mono text-xs">&lt;fast-image&gt;</code>）の採用、(c) 仮想DOM全体の差分比較（Reconciliation）をバイパスするリアクティブ値バインディング（<code class="font-mono text-xs">useFacetState</code>, <code class="font-mono text-xs">useFacetMap</code>）を実装している<button data-cite="ZENN-FACET" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[19]</button>。
+              Coherent Labs等の技術記事では、React Facetの宣言的状態管理やイベント処理が説明されている。以下は記事が述べる構成・手法の要約であり、対象ビルドの実装や性能を本稿で独立検証したものではない<button data-cite="REACT-FACET" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[1]</button>。具体的には、(a) ブラウザ互換用のSyntheticEventを廃止してGamefaceネイティブイベントへ直結、(b) 文字列CSSパースを避ける数値ベースプロパティを持つ専用プリミティブ（<code class="font-mono text-xs">&lt;fast-div&gt;</code>, <code class="font-mono text-xs">&lt;fast-span&gt;</code>, <code class="font-mono text-xs">&lt;fast-image&gt;</code>）の採用、(c) 仮想DOM全体の差分比較（Reconciliation）をバイパスするリアクティブ値バインディング（<code class="font-mono text-xs">useFacetState</code>, <code class="font-mono text-xs">useFacetMap</code>）を実装している<button data-cite="ZENN-FACET" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[19]</button>。
             </p>
             <p>
-              Coherent Labsのベンチマークでは、これにより標準React JS比で<strong>約8%のレンダリング性能向上</strong>を達成したと報告されている<button data-cite="REACT-FACET" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[1]</button>。しかし、工学的には<strong>比較対象が「標準React」であって「C++ネイティブ描画（JSON UI）」ではない</strong>点が決定的である。Gamefaceはゲーム画面上に重畳されるWebオーバーレイエンジンであり、DOMツリー構築・CSSボックスモデル計算・JavaScriptヒープのガベージコレクション（GC）がCPUコアとメモリ帯域を消費する。Mojangは2026年2月のv26.0でJSON UIとOre UIの整数倍スケーリング統合を実施し<button data-cite="CHANGELOG-26-0" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[5]</button>、10月のv26.60で <code class="font-mono text-xs">MCPE-180677</code> の初期ロード改善を行ったものの<button data-cite="CHANGELOG-26-60" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[3]</button>、Webオーバーレイ構造に起因する遅延報告（<code class="font-mono text-xs">MCPE-241962</code>）や画面端ボタン遅延（<code class="font-mono text-xs">MCPE-240822</code>）は継続している。
+              同記事は標準Reactとの比較で<strong>約8%のレンダリング性能向上</strong>を報告しているが、本稿では比較条件や計測結果を独立検証・再現していない<button data-cite="REACT-FACET" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[1]</button>。しかし、工学的には比較対象は「標準React」であり、「C++ネイティブ描画（JSON UI）」との直接比較ではない点に留意が必要である。Gamefaceはゲーム画面上に重畳されるWebオーバーレイエンジンであり、DOMツリー構築・CSSボックスモデル計算・JavaScriptヒープのガベージコレクション（GC）がCPUコアとメモリ帯域を消費する。v26.0の公開ノートはJSON UIとOre UIの整数倍スケーリング統合に関する参照先として挙げているが、本稿ではビルドを用いた再現確認を行っていない<button data-cite="CHANGELOG-26-0" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[5]</button>。v26.60の公開ノートと関連チケットの対応関係・修正効果は本稿では独立確認していない<button data-cite="CHANGELOG-26-60" class="cite-ref bg-stone-200/80 dark:bg-slate-800 text-stone-700 dark:text-slate-300 ml-1">[3]</button>。これらの個別報告はUI層の構造を原因と確定するものではなく、実装との因果関係や継続状況は一次記録での確認が必要である。
             </p>
           </div>
 
@@ -769,7 +836,7 @@
             <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div>
                 <div class="font-mono text-[11px] font-bold text-emerald-800 dark:text-emerald-400">FIG. 1 • INTERACTIVE FRAME-BUDGET WATERFALL &amp; BUS TELEMETRY</div>
-                <h3 class="font-serif font-bold text-base sm:text-lg">図1：実行パイプライン別 16.67ms フレーム予算ウォーターフォール（ステージ時間は仮定値）</h3>
+                <h3 class="font-serif font-bold text-base sm:text-lg">図1：仮定した処理段階を比較するウォーターフォール（時間・内部構成は未計測）</h3>
               </div>
               <div class="flex flex-wrap gap-1.5" role="group" aria-label="パイプライン切替">
                 <button data-pipe="json" class="pipe-btn px-3 py-1.5 rounded-xl text-xs font-semibold border border-journal-border dark:border-slate-700 bg-white dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">旧 JSON UI (C++)</button>
@@ -778,7 +845,7 @@
               </div>
             </div>
             <p class="text-xs text-stone-500 dark:text-slate-400 mb-3">
-              ※ ウォーターフォール図の各ステージ行（Stage 1〜4）をクリックすると、該当ステージのCPUスレッド占有・メモリ割当・セキュリティ境界および関連Mojiraチケットの詳細インスペクタが切り替わります。
+              ※ 各行をクリックすると例示プロファイルの説明が切り替わる。処理時間、スレッド、メモリ、セキュリティ境界は実装トレースや実測結果ではなく、公開チケットとの因果関係も確認していない。
             </p>
 
             <div class="rounded-xl bg-[#070B14] border border-slate-800 p-3 sm:p-4 overflow-x-auto shadow-inner">
@@ -789,64 +856,59 @@
             <div id="stage-inspector-panel" class="mt-3.5 p-4 rounded-xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border text-xs sm:text-sm space-y-2.5"></div>
           </div>
 
-          <!-- Formal Table I: Architectural Comparison -->
+          <!-- Evidence, uncertainty, and proposal matrix -->
           <div class="mb-8">
             <div class="font-mono text-xs font-bold text-stone-600 dark:text-slate-300 mb-2">
-              Table I. Minecraft Bedrock UIアーキテクチャの技術仕様比較（JSON UI vs. 現行Ore UI vs. 提言モデル）
+              Table I. 公開資料で確認できる範囲・未確認事項・今後の評価案
             </div>
+            <p class="text-xs text-stone-600 dark:text-slate-400 mb-3">本表は実装内部の完全な比較表ではない。公開資料で確認できる記述、資料からは判断できない点、未検証の設計案を分けて整理する。</p>
             <div class="overflow-x-auto rounded-xl border border-journal-border dark:border-scholarDark-border">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr class="bg-journal-subtle dark:bg-scholarDark-subtle border-b border-journal-border dark:border-scholarDark-border font-mono text-xs">
-                    <th class="p-3.5 font-semibold">評価軸 / Metric</th>
-                    <th class="p-3.5 font-semibold">旧 JSON UI (C++)</th>
-                    <th class="p-3.5 font-semibold text-rose-700 dark:text-rose-400">現行 Ore UI (v26.x)</th>
-                    <th class="p-3.5 font-semibold text-emerald-700 dark:text-emerald-400">改善提言 Ore UI 2.0</th>
+                    <th class="p-3.5 font-semibold">論点</th>
+                    <th class="p-3.5 font-semibold">公開資料で確認できる範囲</th>
+                    <th class="p-3.5 font-semibold">本稿で未確認の点</th>
+                    <th class="p-3.5 font-semibold">今後の評価・設計案</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-journal-border dark:divide-scholarDark-border">
                   <tr>
-                    <td class="p-3.5 font-medium">描画バックエンド</td>
-                    <td class="p-3.5">C++ ネイティブUIレンダラー</td>
-                    <td class="p-3.5">Coherent Gameface (HTML/CSS層)</td>
-                    <td class="p-3.5">RenderDragon直結 GPUバッチ描画</td>
+                    <td class="p-3.5 font-medium">構成要素</td>
+                    <td class="p-3.5">公開リポジトリ・文書にReact FacetとCoherent Gamefaceの情報がある<button data-cite="ORE-UI-REPO" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[2]</button></td>
+                    <td class="p-3.5">各画面・各ビルドでの内部接続、スレッド、描画経路</td>
+                    <td class="p-3.5">対象ビルドを固定し、公開コード・計測トレースを照合する</td>
                   </tr>
                   <tr>
-                    <td class="p-3.5 font-medium">ロジック・状態管理</td>
-                    <td class="p-3.5">C++ バインディング + JSON定義</td>
-                    <td class="p-3.5">TypeScript + React Facet (JS VM)</td>
-                    <td class="p-3.5">React Facet (状態のみ) + Zero-Copy Bridge</td>
+                    <td class="p-3.5 font-medium">性能</td>
+                    <td class="p-3.5">26.40公式ノートにUI関連修正とレシピブックのスクロール改善が記録されている<button data-cite="CHANGELOG-26-40" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[26]</button></td>
+                    <td class="p-3.5">UI方式間の同条件比較、端末別遅延分布、原因</td>
+                    <td class="p-3.5">起動・遷移・スクロールを同じ端末とワールド条件で複数回測る</td>
                   </tr>
                   <tr>
-                    <td class="p-3.5 font-medium">リスト描画計算量</td>
-                    <td class="p-3.5">C++ネイティブ仮想スクロール</td>
-                    <td class="p-3.5">一括DOM生成 $O(N_{\text{total}})$</td>
-                    <td class="p-3.5">ビューポート仮想化 $O(k)$</td>
+                    <td class="p-3.5 font-medium">入力・カスタマイズ</td>
+                    <td class="p-3.5">フィードバック投稿や個別チケットに要望・症状の記述がある</td>
+                    <td class="p-3.5">投稿の代表性、全リソースパックへの影響、機種横断の頻度</td>
+                    <td class="p-3.5">タッチ・コントローラー・キーボードでタスク評価し、安全なテーマAPIを比較する</td>
                   </tr>
                   <tr>
-                    <td class="p-3.5 font-medium">リソースパック拡張</td>
-                    <td class="p-3.5 text-emerald-700 dark:text-emerald-400 font-medium">完全対応（JSON上書き可能）</td>
-                    <td class="p-3.5 text-rose-700 dark:text-rose-400 font-medium">正規カスタム不可（JSバンドル固定）</td>
-                    <td class="p-3.5 text-emerald-700 dark:text-emerald-400 font-medium">宣言的 <code class="font-mono text-xs">ui_theme.json</code> スキーマ</td>
+                    <td class="p-3.5 font-medium">セキュリティ</td>
+                    <td class="p-3.5">content.zipeに関する二次報道があり、対象版・修正版が紹介されている<button data-cite="ZIPE-26-65" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[8]</button></td>
+                    <td class="p-3.5">攻撃の再現、影響権限、内部IPC経路、修正差分</td>
+                    <td class="p-3.5">脅威モデル、権限最小化、入力検証を一次資料と試験で確認する</td>
                   </tr>
                   <tr>
-                    <td class="p-3.5 font-medium">セキュリティ境界</td>
-                    <td class="p-3.5">データ定義のみ（任意コード実行なし）</td>
-                    <td class="p-3.5 text-rose-700 dark:text-rose-400 font-medium">特権IPC共有（2026年11月 <code class="font-mono text-xs">content.zipe</code> 露呈）</td>
-                    <td class="p-3.5 text-emerald-700 dark:text-emerald-400 font-medium">Capability分離 + 署名検証サンドボックス</td>
-                  </tr>
-                  <tr>
-                    <td class="p-3.5 font-medium">障害時フェイルセーフ</td>
-                    <td class="p-3.5">エンジン一体型のためUI消失なし</td>
-                    <td class="p-3.5">なし（<code class="font-mono text-xs">MCPE-240897</code> / <code class="font-mono text-xs">MCPE-242746</code> ソフトロック）</td>
-                    <td class="p-3.5">C++ Watchdogによる自動緊急復旧</td>
+                    <td class="p-3.5 font-medium">復帰・安定性</td>
+                    <td class="p-3.5">公開イシューにロードや画面復帰の個別報告がある</td>
+                    <td class="p-3.5">共通原因、発生率、全ビルド・全機種への一般化</td>
+                    <td class="p-3.5">再現手順を固定し、復旧案を故障注入試験で評価する</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-4">2.2 段階的ロールアウトと2023–2026年インシデント年表</h3>
+          <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-4">2.2 2023–2026年の公開記録年表（ビルドごとの記述）</h3>
           <div class="relative pl-6 border-l-2 border-stone-300 dark:border-slate-700 space-y-6 text-sm sm:text-[0.95rem]">
             <div class="relative">
               <span class="absolute -left-[31px] top-1.5 w-3.5 h-3.5 rounded-full bg-stone-500 ring-4 ring-journal-sheet dark:ring-scholarDark-sheet"></span>
@@ -880,13 +942,13 @@
               <div class="font-mono text-xs font-semibold text-rose-700 dark:text-rose-400">2026年9月30日〜12月3日 • Bedrock 26.60 / 26.65 / Preview 26.70.22–24 / 27.0.20（第4フェーズ）</div>
               <h4 class="font-bold text-base mt-0.5">メインメニュー刷新論争、「content.zipe」脆弱性およびPreview 27.0.20修正</h4>
               <p class="text-stone-700 dark:text-slate-300 mt-1">
-                9月30日公開のメインメニュー刷新案（Feedback <code class="font-mono text-xs">#49156372380685</code>・多数の票（件数は未確認））および11月の追跡投稿（<code class="font-mono text-xs">#50337457531277</code>）では、Preview 26.70.24へ導入されたメニューに対しロゴ消失（<code class="font-mono text-xs">#49359926354445</code>）・設定ボタン縮小・Marketplace広告偏重への強い批判が噴出した<button data-cite="FB-49156372380685" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[7]</button>。10月27日のv26.60ではAndroid戻るボタン修正（<code class="font-mono text-xs">MCPE-237838</code>関連）・Switch Proコンソフトロック修正（<code class="font-mono text-xs">MCPE-241768</code>）・初期ロード改善（<code class="font-mono text-xs">MCPE-180677</code>）を実施<button data-cite="CHANGELOG-26-60" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[3]</button>。Preview 26.70.22/23ではバージョン表記の余分な <code class="font-mono text-xs">"1."</code> 修正（<code class="font-mono text-xs">MCPE-243637</code>）、実績点滅修正（<code class="font-mono text-xs">MCPE-242510</code>）、プレイ／作成画面往復メモリリーク修正、メインメニューでのF4キー押下ソフトロック修正（<code class="font-mono text-xs">MCPE-243640</code>）が行われた<button data-cite="PREVIEW-26-70-23" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[12]</button>。11月15日には <code class="font-mono text-xs">content.zipe</code> によるOre UIスクリプト注入脆弱性（v26.52〜26.63）が発覚しv26.65で緊急修正され<button data-cite="ZIPE-26-65" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[8]</button>、さらに12月3日のBeta &amp; Preview 27.0.20では18ヶ月間放置されていたボタン上端2pxのクリック無視不具合（<code class="font-mono text-xs">MCPE-223293</code>）の修正およびスクリプト評価のホスト承認制が導入された<button data-cite="PREVIEW-27-0-20" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[注2]</button>。
+                9月30日公開のメインメニュー案に対するFeedback投稿（<code class="font-mono text-xs">#49156372380685</code>）と11月の追跡投稿（<code class="font-mono text-xs">#50337457531277</code>）では、Preview 26.70.24のメニューについて、ロゴの扱い（<code class="font-mono text-xs">#49359926354445</code>）、設定ボタンの配置、Marketplaceの見せ方などに関する意見が示された。投稿の票数や利用者全体の評価は本稿では確認していない<button data-cite="FB-49156372380685" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[7]</button>。10月27日のv26.60ではAndroid戻るボタン修正（<code class="font-mono text-xs">MCPE-237838</code>関連）・Switch Proコンソフトロック修正（<code class="font-mono text-xs">MCPE-241768</code>）・初期ロード改善（<code class="font-mono text-xs">MCPE-180677</code>）を実施<button data-cite="CHANGELOG-26-60" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[3]</button>。Preview 26.70.22/23ではバージョン表記の余分な <code class="font-mono text-xs">"1."</code> 修正（<code class="font-mono text-xs">MCPE-243637</code>）、実績点滅修正（<code class="font-mono text-xs">MCPE-242510</code>）、プレイ／作成画面往復メモリリーク修正、メインメニューでのF4キー押下ソフトロック修正（<code class="font-mono text-xs">MCPE-243640</code>）が行われた<button data-cite="PREVIEW-26-70-23" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[12]</button>。11月15日には <code class="font-mono text-xs">content.zipe</code> によるOre UIスクリプト注入脆弱性（v26.52〜26.63）が発覚しv26.65で緊急修正され<button data-cite="ZIPE-26-65" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[8]</button>、さらに12月3日のBeta &amp; Preview 27.0.20ではボタン上端の入力に関する<code class="font-mono text-xs">MCPE-223293</code>の修正およびスクリプト評価のホスト承認制が導入された<button data-cite="PREVIEW-27-0-20" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[注2]</button>。
               </p>
             </div>
           </div>
         </article>
 
-        <!-- SECTION 3: Mathematical Modeling (KaTeX 0.16.9) & Hardware Benchmarks -->
+        <!-- SECTION 3: Mathematical Models and Illustrative Parameters (KaTeX) -->
         <article id="sec-3" class="scroll-mt-20 rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border p-6 sm:p-9 shadow-sm reveal-section">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
             <div class="font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-400 uppercase tracking-widest">
@@ -898,11 +960,11 @@
             </div>
           </div>
           <h2 class="font-serif font-bold text-2xl sm:text-[1.75rem] mb-4 pb-3 border-b border-journal-border dark:border-scholarDark-border">
-            3. 数理モデルによる性能・人間工学解析と機種別ボトルネック評価
+            3. 数理モデルの例示と性能・人間工学の評価案
           </h2>
 
           <p class="text-stone-800 dark:text-slate-200 leading-[1.92] mb-6">
-            Ore UIの性能劣化と操作摩擦を厳密に定式化するため、リアルタイム描画のフレーム予算制約、リスト仮想化計算量、フィッツの法則（Fitts's Law）、キーストロークレベルモデル（KLM-GOMS）、および特権攻撃対象面（Attack Surface）の5つの数理モデルを適用する。
+            性能・操作性・セキュリティを検討するため、フレーム予算、リスト仮想化、フィッツの法則、KLM-GOMS、攻撃対象面の概念式を例示する。係数や画面条件は実測・校正されておらず、現行UIの性能評価やリスク推定ではない。
           </p>
 
           <!-- Mathematical Equations Grid (KaTeX 0.16.9) -->
@@ -916,7 +978,7 @@
                 $$T_{\text{frame}} = T_{\text{tick}} + T_{\text{3D}} + T_{\text{UI\_layout}} + T_{\text{JS\_GC}} \le \frac{1000}{f_{\text{target}}}\text{ ms}$$
               </div>
               <p class="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
-                目標フレームレート $f_{\text{target}} = 60\text{ Hz}$ の場合、1フレームの許容予算は $16.67\text{ ms}$（$120\text{ Hz}$ では $8.33\text{ ms}$）である。Ore UIでは $T_{\text{UI\_layout}} + T_{\text{JS\_GC}}$ が単体で $25\text{–}45\text{ ms}$ を超過するため、背景3D描画が軽量であってもフレームドロップが発生する。
+                目標フレームレート $f_{\text{target}} = 60\text{ Hz}$ の場合、1フレームの時間枠は約 $16.67\text{ ms}$（$120\text{ Hz}$ では約 $8.33\text{ ms}$）となる。本稿ではOre UIのレイアウト時間やGC時間を実測していないため、この式は測定項目の関係を示す概念図であり、特定環境での超過やフレームドロップを主張するものではない。
               </p>
             </div>
 
@@ -929,7 +991,7 @@
                 $$T_{\text{mount}}(N) = \alpha N_{\text{worlds}} \xrightarrow{\text{Ore UI 2.0}} T_{\text{virt}}(k) = \alpha \left(\left\lceil\frac{H_{\text{view}}}{h_{\text{row}}}\right\rceil + 2\right)$$
               </div>
               <p class="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
-                ワールド保存数 $N_{\text{worlds}} = 200$ の環境で全DOMノードを一括生成すると初期化コストが線形増大するが、ビューポート高さ $H_{\text{view}}$ と行高 $h_{\text{row}}$ に基づく仮想化（定数個 $k \approx 10$）により計算量を $O(1)$ 相当へ圧縮できる。
+                説明用の例として $N_{\text{worlds}}=200$ と置き、全件生成とビューポート範囲のみを描画する設計案を対比する。実際のOre UIが全件をDOM生成するか、仮想化でどの程度改善するかは、本稿では確認・測定していない。
               </p>
             </div>
 
@@ -942,7 +1004,7 @@
                 $$MT = a + b \cdot ID = a + b \log_2\!\left(\frac{2D}{W} + 1\right)$$
               </div>
               <p class="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
-                2026年9月メインメニュー案では、設定ボタンが中央大型ボタン（$D=180\text{ px}, W=240\text{ px} \Rightarrow ID=1.32\text{ bits}$）から右上隅の極小アイコン（$D=860\text{ px}, W=36\text{ px} \Rightarrow ID=5.61\text{ bits}$）へ移動し、ポインティング難易度 $ID$ が<strong>4.25倍</strong>に悪化した。
+                表示案に対する実測ではなく、操作距離 $D$ と有効幅 $W$ に任意の例示値を置いた計算例である。実画面の寸法、視点位置、入力機器を測定していないため、特定メニューの難易度や倍率を結論づけない。
               </p>
             </div>
 
@@ -955,7 +1017,7 @@
                 $$\mathcal{R}_{\text{OreUI}} = \sum_{c \in \mathcal{C}_{\text{IPC}}} P(\text{inject}) \cdot \text{Impact}(c) \xrightarrow{\text{Sandbox}} 0$$
               </div>
               <p class="text-xs text-stone-600 dark:text-slate-400 leading-relaxed">
-                特権IPC集合 $\mathcal{C}_{\text{IPC}}$（ワールド削除・Realms投稿・外部URI起動）がUI描画用JSコンテキストに直接露出している限り、パーサ不備 $P(\text{inject}) > 0$（<code class="font-mono text-xs">content.zipe</code>）が即座に高被害リスク $\mathcal{R}_{\text{OreUI}}$ へ直結する。
+                これは攻撃面を考えるための概念式で、確率・権限集合・実被害を測ったものではない。<code class="font-mono text-xs">content.zipe</code> に関する報道上の説明は、一次資料や再現試験を含む独立検証とは区別して読む必要がある。
               </p>
             </div>
           </div>
@@ -963,42 +1025,42 @@
           <!-- Formal Table II: Hardware Platform Matrix -->
           <div class="mb-8">
             <div class="font-mono text-xs font-bold text-stone-600 dark:text-slate-300 mb-2">
-              Table II. プラットフォーム別の想定ボトルネック（仮定値・未実測。説明用）
+              Table II. 機種別性能を比較するための記録項目（本稿では未計測）
             </div>
             <div class="overflow-x-auto rounded-xl border border-journal-border dark:border-scholarDark-border">
               <table class="w-full text-left border-collapse text-xs sm:text-sm">
                 <thead>
                   <tr class="bg-journal-subtle dark:bg-scholarDark-subtle border-b border-journal-border dark:border-scholarDark-border font-mono text-xs">
                     <th class="p-3.5 font-semibold">プラットフォーム</th>
-                    <th class="p-3.5 font-semibold">ハードウェア制約要因</th>
-                    <th class="p-3.5 font-semibold">平均メニュー遷移遅延</th>
-                    <th class="p-3.5 font-semibold">主な不具合・UX劣化症状</th>
+                    <th class="p-3.5 font-semibold">計測条件として記録する項目</th>
+                    <th class="p-3.5 font-semibold">遷移時間</th>
+                    <th class="p-3.5 font-semibold">本稿での確認状況</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-journal-border dark:divide-scholarDark-border">
                   <tr>
                     <td class="p-3.5 font-bold">Nintendo Switch</td>
-                    <td class="p-3.5">ARM Cortex-A57 (1.02GHz) / 共有メモリ4GB</td>
-                    <td class="p-3.5 font-mono text-rose-700 dark:text-rose-400 font-semibold">650 – 1,400 ms</td>
-                    <td class="p-3.5">深刻なフレームドロップ、スクロール引っかかり（<code class="font-mono text-xs">MCPE-177148</code>）</td>
+                    <td class="p-3.5">モード、対象画面、ビルド、リフレッシュ条件</td>
+                    <td class="p-3.5 font-mono text-stone-500">未計測</td>
+                    <td class="p-3.5">本稿では機種固有の遅延・原因を確定できる資料を確認していない。</td>
                   </tr>
                   <tr>
                     <td class="p-3.5 font-bold">PlayStation 4 / 5</td>
-                    <td class="p-3.5">OSセキュリティサンドボックス内のWebオーバーレイ制約</td>
-                    <td class="p-3.5 font-mono text-amber-700 dark:text-amber-400 font-semibold">280 – 520 ms</td>
-                    <td class="p-3.5">開閉時の瞬時画面グリッチ（<code class="font-mono text-xs">MCPE-188337</code> / <code class="font-mono text-xs">MCPE-241869</code>）</td>
+                    <td class="p-3.5">機種、解像度、ビルド、対象画面</td>
+                    <td class="p-3.5 font-mono text-stone-500">未計測</td>
+                    <td class="p-3.5">個別報告は本文で紹介するが、機種別の比較・頻度は未確認。</td>
                   </tr>
                   <tr>
                     <td class="p-3.5 font-bold">Windows PC (中〜高性能)</td>
-                    <td class="p-3.5">JSシングルスレッド実行＋大量ワールドI/O同期</td>
-                    <td class="p-3.5 font-mono text-amber-700 dark:text-amber-400 font-semibold">190 – 340 ms</td>
-                    <td class="p-3.5">GPU余力があるにもかかわらずUIのみ30fps相当へ低下（<code class="font-mono text-xs">MCPE-180677</code> / <code class="font-mono text-xs">MCPE-241962</code>）</td>
+                    <td class="p-3.5">CPU/GPU、解像度、ワールド数、バックグラウンド負荷</td>
+                    <td class="p-3.5 font-mono text-stone-500">未計測</td>
+                    <td class="p-3.5">本稿では同条件のベンチマークを実施していない。</td>
                   </tr>
                   <tr>
                     <td class="p-3.5 font-bold">iOS / Android</td>
-                    <td class="p-3.5">サーマルスロットリング時のJSヒープGCスパイク＋角丸画面判定</td>
-                    <td class="p-3.5 font-mono text-amber-700 dark:text-amber-400 font-semibold">220 – 480 ms</td>
-                    <td class="p-3.5">ラウンドエッジ端末の画面端ボタン極端遅延（<code class="font-mono text-xs">MCPE-240822</code>）、復帰ソフトロック（<code class="font-mono text-xs">MCPE-240897</code>）</td>
+                    <td class="p-3.5">機種、OS、温度、入力方式、画面端の条件</td>
+                    <td class="p-3.5 font-mono text-stone-500">未計測</td>
+                    <td class="p-3.5">個別チケットの内容と発生条件は、各一次記録で照合が必要。</td>
                   </tr>
                 </tbody>
               </table>
@@ -1010,7 +1072,7 @@
             <div id="fig-2-anchor" class="rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/60 dark:bg-scholarDark-subtle/60 p-4">
               <div class="mb-2">
                 <div class="font-mono text-[11px] text-emerald-800 dark:text-emerald-400 font-bold">FIG. 2 • TRANSITION LATENCY (MS)</div>
-                <h3 class="font-bold text-sm sm:text-base">図2：主要画面の遷移・描画応答時間（仮定値・未実測の説明用イラスト）</h3>
+                <h3 class="font-bold text-sm sm:text-base">図2：画面遷移時間の仮定例（公開資料に基づく実測比較ではない）</h3>
               </div>
               <div id="chart-latency" class="w-full h-72 sm:h-80"></div>
             </div>
@@ -1018,7 +1080,7 @@
             <div id="fig-3-anchor" class="rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/60 dark:bg-scholarDark-subtle/60 p-4">
               <div class="mb-2">
                 <div class="font-mono text-[11px] text-emerald-800 dark:text-emerald-400 font-bold">FIG. 3 • 6-AXIS HCI HEURISTIC EVALUATION</div>
-                <h3 class="font-bold text-sm sm:text-base">図3：UIアーキテクチャ別 6次元評価（筆者による主観的評価）</h3>
+                <h3 class="font-bold text-sm sm:text-base">図3：設計案を比較するための仮定スコア（ユーザー評価・適合性の実測ではない）</h3>
               </div>
               <div id="chart-radar" class="w-full h-72 sm:h-80"></div>
             </div>
@@ -1028,7 +1090,7 @@
             <div id="fig-4-anchor" class="rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/60 dark:bg-scholarDark-subtle/60 p-4">
               <div class="mb-2">
                 <div class="font-mono text-[11px] text-emerald-800 dark:text-emerald-400 font-bold">FIG. 4 • KEYSTROKE &amp; CLICK-DEPTH FRICTION</div>
-                <h3 class="font-bold text-sm sm:text-base">図4：主要タスク完了までに要する操作ステップ数（想定・未実測）</h3>
+                <h3 class="font-bold text-sm sm:text-base">図4：タスク手順の例示値（現行画面の操作数調査ではない）</h3>
               </div>
               <div id="chart-steps" class="w-full h-64 sm:h-72"></div>
             </div>
@@ -1036,18 +1098,18 @@
             <div id="fig-5-anchor" class="rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/60 dark:bg-scholarDark-subtle/60 p-4">
               <div class="mb-2">
                 <div class="font-mono text-[11px] text-emerald-800 dark:text-emerald-400 font-bold">FIG. 5 • 2023–2026 REGRESSION &amp; FEEDBACK TIMELINE</div>
-                <h3 class="font-bold text-sm sm:text-base">図5：Ore UI移行フェーズ別の不具合件数と批判指数（概略イメージ・未集計）</h3>
+                <h3 class="font-bold text-sm sm:text-base">図5：時系列を模した任意の例示値（不具合・批判の集計データではない）</h3>
               </div>
               <div id="chart-timeline" class="w-full h-64 sm:h-72"></div>
             </div>
           </div>
         </article>
 
-        <!-- SECTION 4: Six Structural Flaws, 2026 Security Vulnerability & Full 10-Screen Audit -->
+        <!-- SECTION 4: Public Issue Reports, Input Topics, and Security Reporting -->
         <article id="sec-4" class="scroll-mt-20 rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border p-6 sm:p-9 shadow-sm reveal-section">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
             <div class="font-mono text-xs font-semibold text-rose-700 dark:text-rose-400 uppercase tracking-widest">
-              4. Six Structural Flaws, Hit-Box Boundary &amp; 2026 Security Breach Analysis
+              4. Public Issue Reports, Input Topics &amp; Security Reporting
             </div>
             <div class="flex items-center gap-1.5 no-print">
               <button data-copy-sec="sec-4" class="sec-link-btn px-2 py-0.5 rounded-md text-[11px] font-mono border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-stone-500 dark:text-slate-400 transition-colors"><i class="bi bi-link-45deg"></i><span>章リンク</span></button>
@@ -1055,56 +1117,56 @@
             </div>
           </div>
           <h2 class="font-serif font-bold text-2xl sm:text-[1.75rem] mb-5 pb-3 border-b border-journal-border dark:border-scholarDark-border">
-            4. 現行Ore UIの構造的欠陥・入力境界破綻・2026年脆弱性および全10画面監査
+            4. 公開記録にみるUI関連報告・入力課題・セキュリティ報道
           </h2>
 
-          <!-- 6 Structural Flaws Grid -->
+          <!-- Six topics raised by public records; not a verified defect taxonomy -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 text-sm">
             <div class="p-4 rounded-xl bg-journal-subtle/75 dark:bg-scholarDark-subtle/75 border border-journal-border dark:border-scholarDark-border space-y-1.5">
-              <div class="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">FLAW 04 • HIT-BOX &amp; SOFTLOCK FAILURES</div>
-              <h3 class="font-bold text-base">入力境界の判定欠落と状態遷移ソフトロックの多発</h3>
+              <div class="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">TOPIC 01 • INPUT &amp; RECOVERY REPORTS</div>
+              <h3 class="font-bold text-base">入力境界・状態遷移に関する個別報告</h3>
               <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                ボタン上端2ピクセルのクリックが無視されるCSSボックス判定バグ（<code class="font-mono text-xs">MCPE-223293</code>・Preview 27.0.20まで18ヶ月間未修正）、Android終了ボタン無反応（<code class="font-mono text-xs">MCPE-237838</code>）、角丸端末での画面端遅延（<code class="font-mono text-xs">MCPE-240822</code>）、接続エラー後復帰ソフトロック（<code class="font-mono text-xs">MCPE-240897</code>）、F4キー押下ソフトロック（<code class="font-mono text-xs">MCPE-243640</code>）など、非同期Web層とC++状態の不整合が頻発している。
+                関連する公開イシューには、クリック、戻る操作、画面端入力、接続後の復帰に関する個別報告がある（<code class="font-mono text-xs">MCPE-223293</code>、<code class="font-mono text-xs">MCPE-237838</code>、<code class="font-mono text-xs">MCPE-240822</code>、<code class="font-mono text-xs">MCPE-240897</code>）。報告の存在は確認できても、頻度や共通原因を示す統計は本稿では確認していない。
               </p>
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle/75 dark:bg-scholarDark-subtle/75 border border-journal-border dark:border-scholarDark-border space-y-1.5">
-              <div class="font-mono text-xs font-bold text-rose-700 dark:text-rose-400">FLAW 02 • COMMERCIALIZATION BIAS</div>
-              <h3 class="font-bold text-base">ロゴ削除・設定縮小とMarketplace広告偏重レイアウト</h3>
+              <div class="font-mono text-xs font-bold text-rose-700 dark:text-rose-400">TOPIC 02 • MENU DESIGN FEEDBACK</div>
+              <h3 class="font-bold text-base">メインメニュー案に関する公開意見</h3>
               <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                ポーズ画面騒動および2026年9月公開・Preview 26.70.24実装のメインメニュー（Feedback <code class="font-mono text-xs">#49156372380685</code> / <code class="font-mono text-xs">#50337457531277</code>）では、伝統的なMinecraftロゴとスプラッシュが消去され（<code class="font-mono text-xs">#49359926354445</code>）、設定が右上隅の小アイコンへ追いやられた一方、課金導線（Marketplace／更衣室）が主役を占拠している。
+                2026年のメインメニュー案に関するFeedback投稿（<code class="font-mono text-xs">#49156372380685</code> / <code class="font-mono text-xs">#50337457531277</code>）には、ロゴや設定ボタンの見せ方、Marketplaceの配置等について投稿者の意見がある（<code class="font-mono text-xs">#49359926354445</code>）。個別投稿の要約であり、全利用者の評価や画面設計の客観的な評価を示すものではない。
               </p>
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle/75 dark:bg-scholarDark-subtle/75 border border-journal-border dark:border-scholarDark-border space-y-1.5">
-              <div class="font-mono text-xs font-bold text-purple-700 dark:text-purple-400">FLAW 03 • PRIVILEGE BOUNDARY BREACH</div>
-              <h3 class="font-bold text-base">2026年11月「content.zipe」Ore UIスクリプト注入脆弱性</h3>
+              <div class="font-mono text-xs font-bold text-purple-700 dark:text-purple-400">TOPIC 03 • SECURITY REPORTING</div>
+              <h3 class="font-bold text-base">「content.zipe」に関する第三者報告</h3>
               <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                2026年11月15日に8Crafter氏が公表した脆弱性（v26.52〜26.63、v26.65緊急修正）では、リソースパック内の <code class="font-mono text-xs">content.zipe</code> を悪用してOre UIのHTML/JSを改ざんでき、全ワールド削除・Realms不正投稿・IP取得・Windowsでの任意URI経由マルウェア実行が可能となる特権分離不備が露呈した<button data-cite="ZIPE-26-65" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[8]</button>。
+                本稿が確認した二次報道は、リソースパック内の <code class="font-mono text-xs">content.zipe</code> と特定バージョンへの影響を報じている<button data-cite="ZIPE-26-65" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[8]</button>。攻撃可能性や個別の影響範囲は独立に再現・検証していないため、以下では報道内容として扱い、技術的原因を確定しない。
               </p>
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle/75 dark:bg-scholarDark-subtle/75 border border-journal-border dark:border-scholarDark-border space-y-1.5">
-              <div class="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">FLAW 04 • SOFTLOCKS &amp; INPUT LOSS</div>
-              <h3 class="font-bold text-base">状態遷移不整合による進行不能ソフトロックの多発</h3>
+              <div class="font-mono text-xs font-bold text-amber-700 dark:text-amber-400">TOPIC 04 • RECOVERY REPORTS</div>
+              <h3 class="font-bold text-base">画面復帰・入力停止に関する報告</h3>
               <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                接続エラー後のプレイ画面復帰ソフトロック（<code class="font-mono text-xs">MCPE-240897</code>）、Switch Proコン入力喪失（<code class="font-mono text-xs">MCPE-241768</code>）、起動直後のソーシャルドロワー早押し停止（<code class="font-mono text-xs">MCPE-243640</code>）、ラウンドエッジ端末での画面端ボタン遅延（<code class="font-mono text-xs">MCPE-240822</code>）など、非同期Web層とC++状態の不整合が頻発している。
+                これらのチケットは別々の環境・操作・ビルドで報告された事象を含む。公開記録だけから非同期Web層とC++状態の不整合を共通原因と断定したり、発生頻度を推定したりすることはできない。
               </p>
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle/75 dark:bg-scholarDark-subtle/75 border border-journal-border dark:border-scholarDark-border space-y-1.5">
-              <div class="font-mono text-xs font-bold text-cyan-700 dark:text-cyan-400">FLAW 05 • ECOSYSTEM LOCKOUT</div>
-              <h3 class="font-bold text-base">ハードコード化によるリソースパックカスタム文化の封鎖</h3>
+              <div class="font-mono text-xs font-bold text-cyan-700 dark:text-cyan-400">TOPIC 05 • RESOURCE-PACK CUSTOMIZATION</div>
+              <h3 class="font-bold text-base">リソースパックによるUI変更への要望（公開チケットの範囲）</h3>
               <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                <code class="font-mono text-xs">MCPE-179886</code> で指摘されている通り、Ore UIはコンパイル済みJSバンドルとして固定されているため、これまで統合版コミュニティを支えてきたダークモードUIパックやJava Edition風UI再現パックが正規手法では一切動作しなくなった。
+                <code class="font-mono text-xs">MCPE-179886</code> はリソースパックによるUI変更に関する要望・報告として参照する。チケットだけでは、すべてのパックが動作しないことや公式の拡張方針までは確認できないため、対象ビルドとパックごとの照合が必要である.
               </p>
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle/75 dark:bg-scholarDark-subtle/75 border border-journal-border dark:border-scholarDark-border space-y-1.5">
-              <div class="font-mono text-xs font-bold text-orange-700 dark:text-orange-400">FLAW 06 • IN-GAME INVENTORY RISK</div>
+              <div class="font-mono text-xs font-bold text-orange-700 dark:text-orange-400">TOPIC 06 • CONTAINER-SCREEN DISCUSSION</div>
               <h3 class="font-bold text-base">インゲームコンテナ（インベントリ／チェスト）移行への深刻な懸念</h3>
               <p class="text-xs sm:text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                2026年8月以降に開発中の映像（WIP Ore UI Container Screens）が流出したことで、戦闘中の防具換装やPvPでの高速アイテム移動を担うインベントリ画面までWebオーバーレイ化されれば、1フレーム単位の操作精度が損なわれるとの強い危惧が広がっている<button data-cite="WIP-CONTAINER" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[注1]</button>。
+                紹介資料では開発中とされるコンテナ画面が取り上げられている。最終仕様、対象ビルド、リリース時期は本稿では確認できない。インベントリ画面が移行される場合の入力遅延や操作性は、現時点の事実ではなく、実装後に測定すべき問いとして扱う<button data-cite="WIP-CONTAINER" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[注1]</button>。
               </p>
             </div>
           </div>
@@ -1115,23 +1177,23 @@
               <div class="font-mono text-[11px] font-bold text-amber-800 dark:text-amber-400">4.2 CSS BOX-MODEL &amp; OS SAFE-AREA MISMATCH</div>
               <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">ヒットボックス判定欠落（MCPE-223293）とAndroid戻る導線破綻</h3>
               <p class="text-stone-700 dark:text-slate-300 leading-relaxed">
-                C++ネイティブUIではボタンの視覚矩形と当たり判定矩形（AABB）が単一の座標系で一致する。対照的にOre UIでは、立体的なピクセルアート風ベベル枠をCSSの <code class="font-mono text-xs">border-top</code> や擬似要素の負マージンで表現しているため、ボタン最上部の2ピクセル列でポインタヒット判定が欠落する現象（<code class="font-mono text-xs">MCPE-223293</code>）が2025年6月から2026年12月のPreview 27.0.20まで継続した<button data-cite="MCPE-223293" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[21]</button>。同様にAndroid端末ではOS側のシステム戻るイベントとWeb履歴スタックが競合し、終了ボタン無反応（<code class="font-mono text-xs">MCPE-237838</code>）を招いた<button data-cite="MCPE-237838" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[22]</button>。
+                公開イシュー <code class="font-mono text-xs">MCPE-223293</code> はボタン上端の入力に関する症状を記録している<button data-cite="MCPE-223293" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[21]</button>。本稿ではCSSのボックスモデルやAABBを原因として確認しておらず、報告内容から内部実装を断定しない。同様にAndroidの戻る操作に関する <code class="font-mono text-xs">MCPE-237838</code> も個別の報告として扱い、OSイベントとWeb履歴の競合を原因とする主張は行わない<button data-cite="MCPE-237838" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[22]</button>。
               </p>
             </div>
 
             <div class="p-5 rounded-xl bg-journal-subtle/60 dark:bg-scholarDark-subtle/60 border border-journal-border dark:border-scholarDark-border space-y-2">
-              <div class="font-mono text-[11px] font-bold text-purple-800 dark:text-purple-400">4.3 PRIVILEGE INJECTION CHAIN (CONTENT.ZIPE)</div>
-              <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">「content.zipe」脆弱性の攻撃連鎖と特権分離欠如の本質</h3>
+              <div class="font-mono text-[11px] font-bold text-purple-800 dark:text-purple-400">4.3 SECURITY REPORTING (CONTENT.ZIPE)</div>
+              <h3 class="font-serif font-bold text-base text-stone-900 dark:text-white">content.zipeに関する報道と独立検証の限界</h3>
               <p class="text-stone-700 dark:text-slate-300 leading-relaxed">
-                2026年11月に8Crafter氏が公表した脆弱性では、外部配布リソースパック内の <code class="font-mono text-xs">content.zipe</code> アーカイブ処理の不備を突き、クライアント内蔵Ore UIのHTML/JSバンドルを上書き可能であった<button data-cite="ZIPE-26-65" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[8]</button><button data-cite="DAMONGE-ZIPE" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[注2]</button>。Ore UIのJavaScriptコンテキストには、全ワールド削除・Realmsストーリーズ自動投稿・外部URI起動といった高権限C++バインディングが直接公開されていたため、単なる見た目変更用のリソースパックがローカル環境侵害の踏み台となった。これは「UI描画層に特権IPCを直結させた設計」そのものの帰結である。
+                2026年11月の第三者報告と二次報道は、外部リソースパックの <code class="font-mono text-xs">content.zipe</code> に関する問題を説明している<button data-cite="ZIPE-26-65" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[8]</button><button data-cite="DAMONGE-ZIPE" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[注2]</button>。本稿は脆弱性の再現、影響する権限の検証、修正版のソース差分確認を行っていない。したがって、個々の攻撃手順や内部IPC構成を確定事項として述べず、権限分離と入力検証を今後確認すべき論点として挙げる。
               </p>
             </div>
           </div>
 
-          <!-- Table III: Comprehensive 10-Screen Ore UI Migration Audit -->
+          <!-- Table III: Examples of public records and follow-up questions -->
           <div class="mb-8">
             <div class="font-mono text-xs font-bold text-stone-600 dark:text-slate-300 mb-2">
-              Table III. Minecraft統合版 全10主要画面のOre UI移行状況および実証監査マトリクス（2023–2026）
+              Table III. 主な画面に関する公開記録の例と今後の確認項目
             </div>
             <div class="overflow-x-auto rounded-xl border border-journal-border dark:border-scholarDark-border">
               <table class="w-full text-left border-collapse text-xs">
@@ -1139,8 +1201,8 @@
                   <tr class="bg-journal-subtle dark:bg-scholarDark-subtle border-b border-journal-border dark:border-scholarDark-border font-mono">
                     <th class="p-3 font-semibold">対象画面 / Screen</th>
                     <th class="p-3 font-semibold">移行時期・状態</th>
-                    <th class="p-3 font-semibold">実証された不具合・HCI課題</th>
-                    <th class="p-3 font-semibold">総合評価</th>
+                <th class="p-3 font-semibold">公開記録上の報告・本稿の解釈</th>
+                    <th class="p-3 font-semibold">次に確認すべき点（診断結果ではない）</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-journal-border dark:divide-scholarDark-border">
@@ -1148,78 +1210,78 @@
                     <td class="p-3 font-bold">1. 新しい世界を作る</td>
                     <td class="p-3 font-mono">2023年 (v1.19.70)</td>
                     <td class="p-3">JSON UI上書き遮断（<code class="font-mono">MCPE-179886</code>）、フォント滲み（<code class="font-mono">MCPE-180676</code>）</td>
-                    <td class="p-3 text-amber-700 dark:text-amber-400">カスタム文化喪失</td>
+                    <td class="p-3 text-amber-700 dark:text-amber-400">要望・症状の範囲と対象ビルドを照合</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">2. プレイ画面（ワールド一覧）</td>
                     <td class="p-3 font-mono">2025年3月 (v1.21.60)</td>
-                    <td class="p-3">一括DOM遅延（<code class="font-mono">MCPE-180677</code> / <code class="font-mono">MCPE-241962</code>）、検索不在、復帰ソフトロック（<code class="font-mono">MCPE-240897</code>）</td>
-                    <td class="p-3 text-rose-700 dark:text-rose-400">深刻な性能・密度不足</td>
+                    <td class="p-3">ロード・応答性・復帰に関する個別報告（<code class="font-mono">MCPE-180677</code> / <code class="font-mono">MCPE-241962</code> / <code class="font-mono">MCPE-240897</code>）。DOM生成方式や検索機能の有無は未確認</td>
+                    <td class="p-3 text-rose-700 dark:text-rose-400">表示機能と実測条件を追加調査</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">3. ポーズ画面（一時停止）</td>
                     <td class="p-3 font-mono">2026年 (v26.0〜)</td>
-                    <td class="p-3">Marketplaceボタンの最優先強調表示、開閉瞬時グリッチ（<code class="font-mono">MCPE-188337</code>）</td>
-                    <td class="p-3 text-rose-700 dark:text-rose-400">商業導線偏重・誤操作</td>
+                    <td class="p-3">Marketplace配置に関する意見と画面開閉に関する個別報告（<code class="font-mono">MCPE-188337</code>）</td>
+                    <td class="p-3 text-rose-700 dark:text-rose-400">意見の代表性・誤操作率は未測定</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">4. 一般設定・各種設定</td>
                     <td class="p-3 font-mono">2026年2月 (v26.0)</td>
-                    <td class="p-3">横断検索機能なし、ラウンドエッジ画面端ボタン遅延（<code class="font-mono">MCPE-240822</code>）</td>
-                    <td class="p-3 text-amber-700 dark:text-amber-400">PC設定探索コスト増</td>
+                    <td class="p-3">設定画面の検索導線は未確認、画面端ボタンに関する個別報告（<code class="font-mono">MCPE-240822</code>）</td>
+                    <td class="p-3 text-amber-700 dark:text-amber-400">検索の有無と探索時間を調査</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">5. メインメニュー（タイトル）</td>
-                    <td class="p-3 font-mono">2026年9–11月 (26.70.24)</td>
-                    <td class="p-3">ロゴ＆スプラッシュ消失（<code class="font-mono">#49359926</code>）、設定ボタン右上縮小（ID 4.25倍悪化）、誤表記（<code class="font-mono">MCPE-243637</code>）</td>
-                    <td class="p-3 text-rose-700 dark:text-rose-400">最も批判集中（多数の票（件数は未確認））</td>
+                    <td class="p-3 font-mono">2026年9–11月（公開資料の記載。ビルド対応は要照合）</td>
+                    <td class="p-3">ロゴ・設定ボタンへの公開意見。Fitts IDの倍率は仮定寸法による計算例で、実画面測定ではない。誤表記の修正記録（<code class="font-mono">MCPE-243637</code>）</td>
+                    <td class="p-3 text-rose-700 dark:text-rose-400">投稿の票数・代表性は未確認</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">6. Realms Hub / ストーリーズ</td>
                     <td class="p-3 font-mono">2025–2026年</td>
-                    <td class="p-3">管理ログのスクリーンリーダー読み上げ欠落（Preview 26.70.23修正）</td>
-                    <td class="p-3 text-amber-700 dark:text-amber-400">アクセシビリティ負債</td>
+                    <td class="p-3">アクセシビリティ関連の報告（対象画面・支援技術・修正状況は未照合）</td>
+                    <td class="p-3 text-amber-700 dark:text-amber-400">対象画面・支援技術で再確認</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">7. ソーシャルドロワー</td>
                     <td class="p-3 font-mono">2026年 (v26.x)</td>
-                    <td class="p-3">起動直後の早押しによる進行不能ソフトロック（<code class="font-mono">MCPE-243640</code>、26.70.23修正）</td>
-                    <td class="p-3 text-rose-700 dark:text-rose-400">非同期初期化競合</td>
+                    <td class="p-3">入力停止に関する個別報告（<code class="font-mono">MCPE-243640</code>、修正対象・ビルドは要照合）</td>
+                    <td class="p-3 text-rose-700 dark:text-rose-400">修正対象と原因は未確認</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">8. 実績画面・死亡画面</td>
                     <td class="p-3 font-mono">2024–2026年</td>
-                    <td class="p-3">実績アイコン点滅（<code class="font-mono">MCPE-242510</code>、26.70.22修正）、Switchロード遅延（<code class="font-mono">MCPE-177148</code>）</td>
-                    <td class="p-3 text-amber-700 dark:text-amber-400">画像デコード不安定</td>
+                    <td class="p-3">実績表示とSwitch性能に関する個別記録（<code class="font-mono">MCPE-242510</code>、<code class="font-mono">MCPE-177148</code>）。修正・遅延条件は各記録で要照合</td>
+                    <td class="p-3 text-amber-700 dark:text-amber-400">修正・遅延事例の条件と原因は未確認</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">9. リソースパック適用基盤</td>
                     <td class="p-3 font-mono">2026年11月 (v26.52–63)</td>
-                    <td class="p-3"><code class="font-mono">content.zipe</code> 経由のOre UIスクリプト改ざん脆弱性（ホットフィックス26.65修正）</td>
-                    <td class="p-3 text-rose-700 dark:text-rose-400">特権IPC境界不備</td>
+                    <td class="p-3">content.zipeに関する二次報道（影響範囲・修正の詳細は一次資料で未確認）</td>
+                    <td class="p-3 text-rose-700 dark:text-rose-400">報道の範囲。再現・権限は未検証</td>
                   </tr>
                   <tr>
                     <td class="p-3 font-bold">10. インベントリ・コンテナ</td>
                     <td class="p-3 font-mono text-purple-700 dark:text-purple-400">開発中 (WIP 2026)</td>
                     <td class="p-3">Gameface描画のまま導入された場合、PvP・クラフトの即時応答性が低下する懸念</td>
-                    <td class="p-3 text-purple-700 dark:text-purple-400">GPUネイティブ化必須</td>
+                    <td class="p-3 text-purple-700 dark:text-purple-400">将来仕様・性能は未確認。実装後に測定</td>
                   </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Table IV: Interactive Filterable 2026 Verified Incident Ledger -->
+          <!-- Table IV: Interactive filter for public issue and media reports -->
           <div id="table-4-anchor">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div class="font-mono text-xs font-bold text-stone-600 dark:text-slate-300">
-                Table IV. 実証済みMojiraバグ・セキュリティインシデント監査台帳（深刻度フィルタ対応）
+                Table IV. 公開イシュー・報道の整理（ID・状態・分類は各一次資料で要照合）
               </div>
-              <div class="flex flex-wrap gap-1.5" role="group" aria-label="インシデント深刻度フィルタ">
+              <div class="flex flex-wrap gap-1.5" role="group" aria-label="公開記録の分類フィルタ">
                 <button data-sev="all" class="sev-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold bg-emerald-700 text-white transition-colors">ALL (12)</button>
-                <button data-sev="critical" class="sev-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">CRITICAL / SOFTLOCK</button>
-                <button data-sev="perf" class="sev-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">PERF / LEAK</button>
-                <button data-sev="render" class="sev-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">HIT-BOX / RENDER</button>
+                <button data-sev="critical" class="sev-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">報告：復帰・停止</button>
+                <button data-sev="perf" class="sev-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">報告：性能・メモリ</button>
+                <button data-sev="render" class="sev-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">報告：入力・描画</button>
               </div>
             </div>
 
@@ -1227,48 +1289,48 @@
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr class="bg-journal-subtle dark:bg-scholarDark-subtle border-b border-journal-border dark:border-scholarDark-border font-mono">
-                    <th class="p-3 font-semibold">検証ID</th>
+                    <th class="p-3 font-semibold">資料ID</th>
                     <th class="p-3 font-semibold">分類</th>
-                    <th class="p-3 font-semibold">事象と工学的根本原因</th>
-                    <th class="p-3 font-semibold">状態・対処ビルド</th>
+                    <th class="p-3 font-semibold">報告された事象（根本原因は未確定）</th>
+                    <th class="p-3 font-semibold">公開記録上の状態・版（要照合）</th>
                   </tr>
                 </thead>
                 <tbody id="incident-ledger-body" class="divide-y divide-journal-border dark:divide-scholarDark-border">
                   <tr data-severity="critical">
                     <td class="p-3 font-mono font-bold text-purple-700 dark:text-purple-400">content.zipe</td>
                     <td class="p-3 font-mono">SECURITY</td>
-                    <td class="p-3">リソースパック内の <code class="font-mono">content.zipe</code> によるOre UIスクリプト書き換え・特権IPC悪用</td>
+                    <td class="p-3">二次報道は、リソースパック内の<code class="font-mono">content.zipe</code>に関連する問題を報告。攻撃経路・権限・影響範囲は独立検証していない</td>
                     <td class="p-3 font-mono text-emerald-700 dark:text-emerald-400">26.65 Hotfix 修正</td>
                   </tr>
                   <tr data-severity="critical">
                     <td class="p-3 font-mono font-bold text-rose-700 dark:text-rose-400">MCPE-242746</td>
                     <td class="p-3 font-mono">BLOCKER</td>
-                    <td class="p-3">「Ore UI not loading」— プレイ画面等のOre UI初期化に失敗し画面が読み込まれない障害（v26.50確認）</td>
-                    <td class="p-3 font-mono">v26.50 確認・対処</td>
+                    <td class="p-3">「Ore UI not loading」— 読み込みに関する公開イシュー（対象画面・版・状態は要照合）</td>
+                    <td class="p-3 font-mono">公開記録の対象版・対応状況は要照合</td>
                   </tr>
                   <tr data-severity="critical">
                     <td class="p-3 font-mono font-bold text-rose-700 dark:text-rose-400">MCPE-240897</td>
                     <td class="p-3 font-mono">SOFTLOCK</td>
-                    <td class="p-3">接続エラー画面からプレイ画面へ戻った際にUI入力を喪失し進行不能になる状態遷移不整合</td>
-                    <td class="p-3 font-mono">Bedrock 26.x 確認</td>
+                    <td class="p-3">接続エラーから復帰した際の入力停止に関する公開報告（内部原因は未確認）</td>
+                    <td class="p-3 font-mono">公開記録の対象版・状態は要照合</td>
                   </tr>
                   <tr data-severity="critical">
                     <td class="p-3 font-mono font-bold text-rose-700 dark:text-rose-400">MCPE-241768</td>
                     <td class="p-3 font-mono">SOFTLOCK</td>
-                    <td class="p-3">Switch Proコントローラー使用時にメニューのあらゆるボタン入力を受け付けなくなるフォーカス喪失</td>
-                    <td class="p-3 font-mono text-emerald-700 dark:text-emerald-400">Bedrock 26.60 修正</td>
+                    <td class="p-3">Switch Proコントローラーに関する入力停止の個別報告（発生条件・範囲は要照合）</td>
+                    <td class="p-3 font-mono text-emerald-700 dark:text-emerald-400">修正ビルド・対象範囲は要照合</td>
                   </tr>
                   <tr data-severity="critical">
                     <td class="p-3 font-mono font-bold text-rose-700 dark:text-rose-400">MCPE-243640</td>
                     <td class="p-3 font-mono">SOFTLOCK</td>
-                    <td class="p-3">Ore UIメインメニューでのF4キー押下および起動直後の非同期競合による進行不能ソフトロック</td>
+                    <td class="p-3">F4操作に関する入力停止の報告（内部原因・修正状態は要照合）</td>
                     <td class="p-3 font-mono text-emerald-700 dark:text-emerald-400">2026年11月 修正</td>
                   </tr>
                   <tr data-severity="critical">
                     <td class="p-3 font-mono font-bold text-rose-700 dark:text-rose-400">MCPE-237838</td>
                     <td class="p-3 font-mono">INPUT LOCK</td>
                     <td class="p-3">Android端末のOre UI画面で終了（Exit）ボタンおよびOS戻る操作が無反応になる不具合</td>
-                    <td class="p-3 font-mono text-emerald-700 dark:text-emerald-400">Bedrock 26.60 修正</td>
+                    <td class="p-3 font-mono text-emerald-700 dark:text-emerald-400">修正ビルド・対象範囲は要照合</td>
                   </tr>
                   <tr data-severity="perf">
                     <td class="p-3 font-mono font-bold text-amber-700 dark:text-amber-400">MCPE-241962</td>
@@ -1324,18 +1386,18 @@
             </div>
           </div>
           <h2 class="font-serif font-bold text-2xl sm:text-[1.75rem] mb-4 pb-3 border-b border-journal-border dark:border-scholarDark-border">
-            5. 対話型4画面UI比較シミュレータおよびリアルタイムKaTeX数理検証ラボ
+            5. 4画面の再設計案と仮定値モデル
           </h2>
 
           <p class="text-sm sm:text-[0.95rem] text-stone-700 dark:text-slate-300 leading-relaxed mb-6">
-            第5.1節では、現行Ore UI（2026年9月メインメニュー案・ポーズ画面・プレイ画面・設定画面）と提言モデル「Ore UI 2.0」の空間階層および応答性を直接切り替えて検証できる。第5.2節では、端末性能やワールド保存数、ボタン配置パラメータを変更し、フレーム予算およびフィッツの法則の計算結果をKaTeX数式でリアルタイムに算出する。
+            第5.1節は公開投稿を参考に作成した概念ワイヤーフレームと設計提案の比較であり、ゲーム内の実画面を再現したものではない。配置・応答性の評価やユーザーテストは行っていない。第5.2節も任意に置いた係数を用いる説明用モデルであり、実機性能を推定するものではない。
           </p>
 
           <!-- 5.1 Interactive 4-Screen UI Comparison Simulator -->
           <div class="mb-8 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
               <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400">
-                5.1 INTERACTIVE 4-SCREEN ARCHITECTURE SIMULATOR
+                5.1 INTERACTIVE CONCEPT WIREFRAME COMPARISON
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <!-- Screen Selector -->
@@ -1349,10 +1411,10 @@
                 <!-- Bad vs Good Toggle -->
                 <div class="flex rounded-xl bg-journal-subtle dark:bg-scholarDark-subtle p-1 border border-journal-border dark:border-scholarDark-border text-xs" role="group" aria-label="UIアーキテクチャ切替">
                   <button id="sim-mode-bad" class="px-3 py-1 rounded-lg text-xs font-semibold bg-rose-700 text-white shadow-sm transition-all flex items-center gap-1.5">
-                    <i class="bi bi-x-circle"></i><span>現行 Ore UI</span>
+                    <i class="bi bi-x-circle"></i><span>公開投稿を参考にした案</span>
                   </button>
                   <button id="sim-mode-good" class="px-3 py-1 rounded-lg text-xs font-semibold text-stone-600 dark:text-slate-400 transition-all flex items-center gap-1.5">
-                    <i class="bi bi-check-circle"></i><span>改善 Ore UI 2.0</span>
+                    <i class="bi bi-check-circle"></i><span>再設計の提案案</span>
                   </button>
                 </div>
               </div>
@@ -1365,10 +1427,10 @@
                   <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                   <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                   <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                  <span id="sim-window-title" class="ml-1 text-slate-300">Bedrock Preview (Sept 2026) — 現行 Ore UI (Gameface Overlay)</span>
+                  <span id="sim-window-title" class="ml-1 text-slate-300">公開投稿を参考にした概念図 — 実画面の再現ではありません</span>
                 </div>
                 <span id="sim-latency-badge" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                  Frame Time: 34.2 ms • Switch Latency: 780 ms
+                  概念図 • 性能値・実機遅延は未測定
                 </span>
               </div>
 
@@ -1382,7 +1444,7 @@
           <div id="katex-lab-anchor" class="pt-6 border-t border-journal-border dark:border-scholarDark-border space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400">
-                5.2 REAL-TIME KATEX FRAME-BUDGET &amp; FITTS'S LAW VERIFICATION LAB
+                5.2 KATEX FRAME-BUDGET &amp; FITTS'S LAW ILLUSTRATIVE MODEL
               </div>
               <span class="font-mono text-[11px] text-stone-500 dark:text-slate-400">スライダー操作で即時数理演算</span>
             </div>
@@ -1391,7 +1453,7 @@
               <!-- Controls -->
               <div class="lg:col-span-5 p-4 rounded-xl bg-journal-subtle/70 dark:bg-scholarDark-subtle/70 border border-journal-border dark:border-scholarDark-border space-y-3.5 text-xs">
                 <div>
-                  <label for="lab-device-select" class="block font-bold mb-1">検証ターゲット端末プロファイル</label>
+                  <label for="lab-device-select" class="block font-bold mb-1">計算例で用いる想定プロファイル</label>
                   <select id="lab-device-select" class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-900 border border-journal-border dark:border-slate-700 font-medium">
                     <option value="switch">Nintendo Switch (60Hz / 予算 16.67ms)</option>
                     <option value="ps4">PS4 / Xbox One (60Hz / 予算 16.67ms)</option>
@@ -1428,7 +1490,11 @@
               <!-- Live KaTeX Math Output -->
               <div class="lg:col-span-7 flex flex-col justify-between gap-3">
                 <div id="lab-katex-output" class="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-journal-border dark:border-slate-800 space-y-3 text-center"></div>
-                <div id="lab-verdict-box" class="p-3 rounded-xl text-xs font-medium bg-rose-500/10 border border-rose-500/25 text-rose-800 dark:text-rose-300"></div>
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-700/5 dark:bg-emerald-400/5 px-3 py-2 text-xs">
+              <p class="text-stone-600 dark:text-slate-300">出力は任意の係数・入力条件による説明用計算例です。実機測定、端末別性能評価、係数の校正は行っていません。</p>
+              <button id="export-model-csv-btn" type="button" class="rounded-lg border border-journal-border dark:border-slate-700 px-3 py-2 font-semibold hover:bg-journal-subtle dark:hover:bg-slate-800">現在の条件をCSV保存</button>
+            </div>
+            <div id="lab-verdict-box" class="p-3 rounded-xl text-xs font-medium bg-rose-500/10 border border-rose-500/25 text-rose-800 dark:text-rose-300"></div>
               </div>
             </div>
           </div>
@@ -1452,7 +1518,7 @@
           <div class="space-y-5 text-sm sm:text-[0.95rem] text-stone-800 dark:text-slate-200 leading-[1.88]">
             <div class="p-4 rounded-xl bg-journal-subtle dark:bg-scholarDark-subtle border border-journal-border dark:border-scholarDark-border theorem-box">
               <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400 mb-1">PRINCIPLE 1 • DECOUPLED GPU-NATIVE RENDERING</div>
-              <p><strong>状態管理と描画層の分離：</strong>Mojangが投資してきた <code class="font-mono text-xs">@react-facet</code> のリアクティブ状態管理は維持しつつ、HTML/CSSのDOMレイアウト計算（Gameface）を廃止し、C++のRenderDragonエンジンと直結する<strong>GPUインスタンシング・クワッドバッチャー</strong>およびSDFテキストレンダラーへ命令を直接送信する。これによりNintendo Switchやインゲームインベントリ画面を含む全機種で60/120fps固定のUI応答を実現する。</p>
+              <p><strong>状態管理と描画層の分離：</strong>Mojangが投資してきた <code class="font-mono text-xs">@react-facet</code> のリアクティブ状態管理は維持しつつ、HTML/CSSのDOMレイアウト計算（Gameface）を廃止し、C++のRenderDragonエンジンと直結する<strong>GPUインスタンシング・クワッドバッチャー</strong>およびSDFテキストレンダラーへ命令を直接送信する。描画コスト低減を狙う設計仮説である。全機種の60/120fpsや応答性を保証するものではなく、API境界・実装可能性・端末別性能を試作と計測で評価する必要がある。</p>
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle dark:bg-scholarDark-subtle border border-journal-border dark:border-scholarDark-border theorem-box">
@@ -1466,11 +1532,11 @@
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle dark:bg-scholarDark-subtle border border-journal-border dark:border-scholarDark-border theorem-box">
-              <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400 mb-1">PRINCIPLE 4 • CAPABILITY-SANDBOXED OFFICIAL THEME SCHEMA (ui_theme.json)</div>
-              <p class="mb-3"><strong>宣言的テーマAPIと特権IPCの完全分離：</strong>リソースパックから任意のJSバンドルへ干渉できる経路（<code class="font-mono text-xs">content.zipe</code> 型攻撃面）を物理的に遮断する一方、正規のダークモードやJava版風レイアウト再現を可能にする純粋JSONスキーマ（<code class="font-mono text-xs">ui_theme.json</code>）を公式サポートする。</p>
+              <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400 mb-1">PRINCIPLE 4 • PROPOSED DECLARATIVE THEME FORMAT (ui_theme.json)</div>
+              <p class="mb-3"><strong>宣言的テーマAPIと権限境界の設計案：</strong>報道された問題を踏まえ、任意スクリプトとテーマ設定を分離するJSON形式（<code class="font-mono text-xs">ui_theme.json</code>）を検討する。公式機能ではなく、安全性・表現力・互換性は脅威モデルと試作で評価すべき提案である。</p>
               <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
                 <div class="flex items-center justify-between px-3.5 py-2 bg-slate-900 border-b border-slate-800 font-mono text-[11px] text-slate-400">
-                  <span>resource_packs/java_classic_dark/ui/ui_theme.json</span>
+                  <span>提案例：resource_packs/java_classic_dark/ui/ui_theme.json</span>
                   <button id="copy-schema-btn" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400 transition-colors">
                     <i class="bi bi-clipboard"></i><span>スキーマをコピー</span>
                   </button>
@@ -1495,28 +1561,28 @@
             </div>
 
             <div class="p-4 rounded-xl bg-journal-subtle dark:bg-scholarDark-subtle border border-journal-border dark:border-scholarDark-border theorem-box">
-              <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400 mb-1">PRINCIPLE 5 • C++ WATCHDOG FAILSAFE &amp; DETERMINISTIC STATE RECOVERY</div>
-              <p><strong>C++ネイティブ監視によるソフトロック根絶：</strong>非同期初期化の競合（<code class="font-mono text-xs">MCPE-243640</code>）やロード不能・遷移停止（<code class="font-mono text-xs">MCPE-242746</code>, <code class="font-mono text-xs">MCPE-240897</code>）を防ぐため、C++エンジン側に $1500\text{ ms}$ タイムアウトのUIハートビート監視（Watchdog）を組み込み、応答停止時には安全なネイティブフォールバックモーダルへ自動復帰させる。</p>
+              <div class="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-400 mb-1">DESIGN OPTION 5 • NATIVE FALLBACK AND STATE RECOVERY</div>
+              <p><strong>障害時の復帰設計（提案）：</strong>公開イシューに読み込み・画面遷移の報告があるが、本稿では内部原因や監視機構の実装状況を確認していない。UI応答監視とネイティブ復帰画面を設ける案を比較対象とし、$1500\text{ ms}$ は試験で調整する仮の初期値として扱う。効果やソフトロック解消は未検証である。</p>
             </div>
 
             <!-- 3-Phase Engineering Migration Roadmap -->
             <div class="pt-3">
-              <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-3">6.2 現実的な3段階エンジニアリング移行ロードマップ</h3>
+              <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-3">6.2 評価順序の候補（時期・工数は未見積）</h3>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
                 <div class="p-4 rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 space-y-1.5">
-                  <div class="font-mono font-bold text-emerald-800 dark:text-emerald-400">PHASE I (短期 • 1–2リリース)</div>
+                  <div class="font-mono font-bold text-emerald-800 dark:text-emerald-400">候補 I • 操作・性能の基準測定</div>
                   <div class="font-bold text-sm">主導線復元と仮想化スクロール</div>
-                  <p class="text-stone-600 dark:text-slate-300 leading-relaxed">メインメニューのタイトルロゴ復元・設定ボタン中央復帰、プレイ画面の仮想化リスト化（$O(k)$）、およびC++ Watchdog自動復旧の即時実装。</p>
+                  <p class="text-stone-600 dark:text-slate-300 leading-relaxed">画面ごとのタスク、遷移時間、入力方式を記録し、優先度を利用者調査と同条件のベンチマークで決める。リスト仮想化や復帰監視は効果を比較する候補とする。</p>
                 </div>
                 <div class="p-4 rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 space-y-1.5">
-                  <div class="font-mono font-bold text-emerald-800 dark:text-emerald-400">PHASE II (中期 • 3–4リリース)</div>
+                  <div class="font-mono font-bold text-emerald-800 dark:text-emerald-400">候補 II • 権限境界とテーマ案の試作</div>
                   <div class="font-bold text-sm">権限分離と <code class="font-mono">ui_theme.json</code> 公開</div>
-                  <p class="text-stone-600 dark:text-slate-300 leading-relaxed">特権IPCのCapability分離（Preview 27.0.20の権限確認をUI層へ拡張）と、純粋JSONベースの公式UIテーマスキーマの一般開放。</p>
+                  <p class="text-stone-600 dark:text-slate-300 leading-relaxed">脅威モデルを定義し、権限分離・テーマ形式の小規模試作を行う。プレビューの権限確認との技術的な対応関係は要検証。</p>
                 </div>
                 <div class="p-4 rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 space-y-1.5">
-                  <div class="font-mono font-bold text-emerald-800 dark:text-emerald-400">PHASE III (長期 • アーキテクチャ刷新)</div>
+                  <div class="font-mono font-bold text-emerald-800 dark:text-emerald-400">候補 III • 描画方式の比較研究</div>
                   <div class="font-bold text-sm">RenderDragon GPU直結描画</div>
-                  <p class="text-stone-600 dark:text-slate-300 leading-relaxed"><code class="font-mono">@react-facet</code> 状態層を維持したままGameface HTML/CSSオーバーレイを置換し、インベントリ画面を含む全UIをRenderDragon GPU描画へ統合。</p>
+                  <p class="text-stone-600 dark:text-slate-300 leading-relaxed">対象画面と端末を限定した描画方式の試作を比較し、互換性、フレーム時間、入力遅延、保守性を測る。全面置換の可否はその結果から判断する。</p>
                 </div>
               </div>
             </div>
@@ -1540,14 +1606,25 @@
 
           <div class="space-y-4 text-stone-800 dark:text-slate-200 leading-[1.92] text-sm sm:text-[0.96rem]">
             <p>
-              <strong>7.1 開発生産性とリアルタイム体験のトレードオフに関する考察：</strong>Mojang StudiosがOre UIを導入した動機である「単一コードベースでのUI開発速度向上」自体はソフトウェア工学的に合理的である。しかし、年間アクティブユーザー数億人規模を擁し、Nintendo SwitchからハイエンドPCまで幅広い機器で動作するリアルタイム3Dゲームにおいては、UIミドルウェアの選択がそのまま体験品質とセキュリティ境界を規定する。2026年10月のBedrock 26.60および11月のPreview 26.70.23で実施された個別最適化は一定の成果を上げたものの、HTML/CSSオーバーレイ層を維持する限り、フレーム予算超過や境界同期グリッチの構造的再発は避けられない。
+              <strong>7.1 描画基盤と利用体験をめぐる考察：</strong>公開資料からOre UIの内部構成と特定ビルドでの修正履歴を確認できる。一方、報告された事象が描画ミドルウェアに起因するか、どの程度の利用者に影響するかは、本稿の資料だけでは確定できない。HTML/CSSオーバーレイを含む構成の利点とコストを論じるには、同一タスク・同一端末条件での比較計測が必要である。
             </p>
             <p>
               <strong>7.2 妥当性への脅威（Threats to Validity）：</strong>本稿の数値は実測ではなく仮定値であり、筆者は実機計測を行っていません。公開情報との照合で一致しない箇所も確認されているため、数値は説明用とみなしてください。今後のMojangによるC++側最適化やGamefaceバージョン更新によって絶対値は変動し得る。また、コミュニティ評価の分析は公式Feedbackスレッド（<code class="font-mono text-xs">#49156372380685</code>, <code class="font-mono text-xs">#50337457531277</code> 等）に投稿する能動的ユーザー層の意見が強く反映されている点に留意が必要である。
             </p>
             <p>
-              <strong>7.3 結論：</strong>Minecraft統合版が「全プラットフォームで最も快適かつ創造的なサンドボックス」としての地位を取り戻すためには、現行のWebオーバーレイ型Ore UIをそのまま全画面やインベントリ画面へ押し広げるのではなく、<strong>(1) <code class="font-mono text-xs">@react-facet</code> 状態層とRenderDragon GPU描画層の分離</strong>、<strong>(2) 入力デバイス適応型密度と2019年UIビジョンの主導線復元</strong>、および <strong>(3) 特権IPCと完全分離された宣言的 <code class="font-mono text-xs">ui_theme.json</code> 拡張仕様</strong>を備えた「Ore UI 2.0」へのアーキテクチャ刷新が不可欠である。
+              <strong>7.3 結論：</strong>公開資料の範囲では、個別のUI関連報告と更新履歴を整理し、設計上の検討事項を提示することができる。<strong>(1) 状態管理と描画層の責務分離</strong>、<strong>(2) 入力方式に応じた情報密度</strong>、<strong>(3) 実行可能コードと設定データを区別したテーマ拡張</strong>は、比較検証に値する設計案である。本稿の資料から、これらの変更が必要不可欠であることや性能改善をもたらすことまでは結論づけられない。
             </p>
+            <div class="mt-6 rounded-xl border border-emerald-700/20 bg-emerald-700/5 dark:bg-emerald-400/5 p-5">
+              <h3 class="font-serif font-bold text-lg mb-2">7.4 次段階の評価計画（提案）</h3>
+              <p class="text-sm text-stone-700 dark:text-slate-300 mb-4">因果関係や改善効果を論じるには、仮定値ではなく、対象ビルドを固定した反復測定と参加者テストが必要である。下記は本稿の結論ではなく、追試可能性を高めるための計画案である。</p>
+              <ol class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-stone-700 dark:text-slate-300">
+                <li class="rounded-lg bg-white/80 dark:bg-slate-900/60 p-3"><strong>1. 対象と条件を固定</strong><br>端末、OS、ゲームビルド、描画設定、入力機器、ワールド件数、画面遷移を記録する。</li>
+                <li class="rounded-lg bg-white/80 dark:bg-slate-900/60 p-3"><strong>2. 性能を反復計測</strong><br>コールド／ウォーム起動を分け、中央値と分布を報告。フレーム時間、初回応答、遷移完了を別々に測る。</li>
+                <li class="rounded-lg bg-white/80 dark:bg-slate-900/60 p-3"><strong>3. タスク比較を実施</strong><br>同じ目的のタスクを順序カウンターバランス付きで比較し、完了率・所要時間・誤操作・主観負荷を記録する。</li>
+                <li class="rounded-lg bg-white/80 dark:bg-slate-900/60 p-3"><strong>4. 入力・アクセシビリティを確認</strong><br>キーボード、ゲームパッド、タッチ、スクリーンリーダー、拡大表示で代表操作を試す。WCAG 2.2はウェブコンテンツの基準であり、ゲーム画面への適用範囲は別途整理する。</li>
+                <li class="rounded-lg bg-white/80 dark:bg-slate-900/60 p-3 md:col-span-2"><strong>5. 安全性と限界を報告</strong><br>権限境界・リソースパック入力・フォールバック挙動を脅威モデルに沿って確認し、手順、環境、失敗条件、公開可能な集計データを併記する。</li>
+              </ol>
+            </div>
           </div>
         </article>
 
@@ -1558,7 +1635,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-journal-border dark:border-scholarDark-border">
             <h2 class="font-serif font-bold text-2xl sm:text-[1.75rem]">
-              8. よくある質問（厳選7問・実証データに基づく要点解説）
+              8. よくある質問（公開資料と未検証事項を区別）
             </h2>
             <div class="flex flex-wrap gap-1.5" role="group" aria-label="FAQカテゴリ絞り込み">
               <button data-faq-cat="all" class="faq-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white transition-colors">全て (7)</button>
@@ -1571,24 +1648,24 @@
           <div class="space-y-2.5" id="faq-list-container">
             <div data-category="perf" class="faq-item rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 overflow-hidden">
               <button class="faq-trigger w-full flex items-center justify-between gap-4 p-4 text-left font-bold text-sm sm:text-base hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">
-                <span>Q1. Bedrock 26.60やPreview 26.70.23でOre UIの重さは完全に直りましたか？</span>
+                <span>Q1. 更新履歴の修正で、性能問題がすべて解決したといえますか？</span>
                 <i class="bi bi-chevron-down faq-chevron text-stone-500 transition-transform duration-300 shrink-0"></i>
               </button>
               <div class="faq-content">
                 <div class="faq-inner px-4 pb-4 pt-3 border-t border-journal-border/60 dark:border-scholarDark-border/60 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                  2026年10月の26.60で初期ロード改善（MCPE-180677）、11月のPreview 26.70.23でプレイ／作成画面往復時のメモリリーク修正やSwitch版ロード短縮が行われましたが、Coherent Gameface上でHTML/JSを描画する基本構造は維持されているため、JSON UI時代の即時応答性には依然として及びません（MCPE-241962等）。
+                  公開更新履歴には特定のロードや画面遷移に関する修正が記載されています。これらの記録だけでは、すべての環境で問題が解消したか、またはOre UIがJSON UIより遅いかは判断できません。比較には同一条件での実機測定が必要です。
                 </div>
               </div>
             </div>
 
             <div data-category="sec" class="faq-item rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 overflow-hidden">
               <button class="faq-trigger w-full flex items-center justify-between gap-4 p-4 text-left font-bold text-sm sm:text-base hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">
-                <span>Q2. 2026年11月の「content.zipe」脆弱性とOre UIにはどのような関係がありますか？</span>
+                <span>Q2. 「content.zipe」に関する報道は何を確認したものですか？</span>
                 <i class="bi bi-chevron-down faq-chevron text-stone-500 transition-transform duration-300 shrink-0"></i>
               </button>
               <div class="faq-content">
                 <div class="faq-inner px-4 pb-4 pt-3 border-t border-journal-border/60 dark:border-scholarDark-border/60 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                  8Crafter氏が報告したこの脆弱性（v26.52〜26.63影響、v26.65修正）では、リソースパック内の「content.zipe」を通じてクライアントのOre UI用HTML/JSファイルを改ざんでき、ワールド削除・Realms不正投稿・Windowsでの任意URI起動など特権IPCを悪用される危険性が露呈しました。
+                  二次報道では、リソースパックの「content.zipe」と特定バージョンへの影響が説明されています。本稿は脆弱性を再現しておらず、攻撃経路・影響範囲・修正内容を独立に検証したものではありません。報道と公式更新履歴をあわせて確認してください。
                 </div>
               </div>
             </div>
@@ -1600,19 +1677,19 @@
               </button>
               <div class="faq-content">
                 <div class="faq-inner px-4 pb-4 pt-3 border-t border-journal-border/60 dark:border-scholarDark-border/60 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                  Feedback #49156372380685 および #50337457531277 で指摘されている通り、(1) 象徴的なMinecraftロゴとスプラッシュテキストの削除（#49359926354445）、(2) 高頻度で使う「設定」ボタンの右上隅への縮小移動（フィッツの法則の難易度IDが4.25倍に悪化）、(3) Marketplaceと更衣室（課金導線）の主役配置の3点が強い反発を招いています。
+                  公開フィードバック投稿には、ロゴ、設定ボタンの位置、Marketplace等の配置への意見が記載されています。投稿者の意見を利用者全体の代表とみなすことはできません。また、Fittsの法則による実画面比較は行っていません。
                 </div>
               </div>
             </div>
 
             <div data-category="perf" class="faq-item rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 overflow-hidden">
               <button class="faq-trigger w-full flex items-center justify-between gap-4 p-4 text-left font-bold text-sm sm:text-base hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">
-                <span>Q4. Nintendo Switch版や角丸（ラウンドエッジ）スマホで特に操作が重いのはなぜですか？</span>
+                <span>Q4. Switch・モバイル端末に関する公開報告から何が分かりますか？</span>
                 <i class="bi bi-chevron-down faq-chevron text-stone-500 transition-transform duration-300 shrink-0"></i>
               </button>
               <div class="faq-content">
                 <div class="faq-inner px-4 pb-4 pt-3 border-t border-journal-border/60 dark:border-scholarDark-border/60 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                  Nintendo SwitchのCPU（ARM Cortex-A57 @ 1.02GHz）はシングルスレッド性能が低く、GamefaceのDOMレイアウト・JS実行がフレーム予算（16.67ms）を超過します（MCPE-177148）。またモバイルのラウンドエッジ端末では画面端のセーフエリア判定とWebイベント処理の競合により画面端ボタンが極端に遅延する不具合（MCPE-240822）も報告されています。
+                  Switchやモバイル端末に関する性能・入力の公開報告はありますが、その原因をGamefaceや特定のハードウェア特性に帰属させるだけの計測資料を本稿では確認していません。チケットは個別の報告記録として参照してください。
                 </div>
               </div>
             </div>
@@ -1624,52 +1701,59 @@
               </button>
               <div class="faq-content">
                 <div class="faq-inner px-4 pb-4 pt-3 border-t border-journal-border/60 dark:border-scholarDark-border/60 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                  GamefaceのWebビュー初期化失敗や非同期遷移の競合（MCPE-242746, MCPE-240897, MCPE-243640）が発生した際、C++エンジン側にタイムアウト監視（Watchdog）とネイティブ復旧画面が存在しないため、UIが操作不能のまま停止します。
+                  公開イシューにはUIの読み込みや画面復帰に関する報告があります。ただし、公開記録だけでは内部原因や共通する失敗経路は特定できません。タイムアウト監視や復旧画面は、本稿が提案する設計候補であり、現行実装の有無も独立には確認していません。
                 </div>
               </div>
             </div>
 
             <div data-category="sec" class="faq-item rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 overflow-hidden">
               <button class="faq-trigger w-full flex items-center justify-between gap-4 p-4 text-left font-bold text-sm sm:text-base hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">
-                <span>Q6. リソースパックでダークモードUIやJava版風UIを使えなくなったのはなぜですか？</span>
+                <span>Q6. リソースパックによるUI変更について、公開記録から何が分かりますか？</span>
                 <i class="bi bi-chevron-down faq-chevron text-stone-500 transition-transform duration-300 shrink-0"></i>
               </button>
               <div class="faq-content">
                 <div class="faq-inner px-4 pb-4 pt-3 border-t border-journal-border/60 dark:border-scholarDark-border/60 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                  Ore UIはコンパイル済みJSバンドルとしてハードコードされており（MCPE-179886）、旧JSON UIのような安全なレイアウト・配色上書き手段が遮断されています。本論文の「Ore UI 2.0」では、スクリプト実行を完全に禁止した宣言的テーマスキーマ（ui_theme.json）の公式提供を提言しています。
+                  MCPE-179886はリソースパックによるUI変更に関する公開要望として参照していますが、それだけで各ビルドの対応状況や内部実装までは確定できません。限定的な宣言的テーマ形式は、本稿の未実装・未評価の設計提案です。
                 </div>
               </div>
             </div>
 
             <div data-category="ux" class="faq-item rounded-xl border border-journal-border dark:border-scholarDark-border bg-journal-subtle/50 dark:bg-scholarDark-subtle/50 overflow-hidden">
               <button class="faq-trigger w-full flex items-center justify-between gap-4 p-4 text-left font-bold text-sm sm:text-base hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">
-                <span>Q7. インベントリやチェスト画面までOre UI化されると何が問題になりますか？</span>
+                <span>Q7. インベントリやチェスト画面の設計を評価するには何が必要ですか？</span>
                 <i class="bi bi-chevron-down faq-chevron text-stone-500 transition-transform duration-300 shrink-0"></i>
               </button>
               <div class="faq-content">
                 <div class="faq-inner px-4 pb-4 pt-3 border-t border-journal-border/60 dark:border-scholarDark-border/60 text-sm text-stone-700 dark:text-slate-300 leading-relaxed">
-                  2026年8月に開発中のOre UIコンテナ画面映像が流出しましたが、戦闘中の防具換装やクラフト操作を担うインゲーム画面がWebオーバーレイのまま実装されると、1〜2フレームの描画遅延やフォーカス喪失が直接ゲームプレイ（PvP・サバイバル）の致命傷になります。インゲームUIは必ずRenderDragon GPUネイティブ描画で実装すべきです。
+                  参考資料に開発中画面の二次的な紹介がありますが、最終実装や性能を確定するものではありません。仮にゲーム内コンテナ画面の設計を比較する場合は、入力遅延、フォーカス移動、フレーム時間を実機で測定し、描画方式の選択を評価する必要があります。
                 </div>
               </div>
             </div>
           </div>
         </article>
 
-        <!-- SECTION 9: Expanded Verifiable References & Direct External Links (22 Verified Links + Category Filter) -->
+        <!-- SECTION 9: References & External Links with Category Filter -->
         <article id="sec-9" class="scroll-mt-20 rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border p-6 sm:p-9 shadow-sm reveal-section">
           <div class="font-mono text-xs font-semibold text-stone-500 dark:text-slate-400 uppercase tracking-widest mb-1">
-            9. References &amp; Verified Primary Source Links (22 Direct Citations)
+            9. References &amp; Source Links (26 entries)
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-journal-border dark:border-scholarDark-border">
             <h2 class="font-serif font-bold text-xl sm:text-2xl">
-              9. 参考文献・一次検証ソース（全22件の検証済み外部リンク集）
+              9. 参考文献・関連資料（全26件、一次資料・二次資料・方法論を区分）
             </h2>
-            <div class="flex flex-wrap gap-1.5" role="group" aria-label="参考文献フィルタ">
-              <button data-ref-cat="all" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white transition-colors">全て (22)</button>
-              <button data-ref-cat="mojira" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">Mojiraバグ (9)</button>
-              <button data-ref-cat="official" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">公式Changelog/Repo (7)</button>
-              <button data-ref-cat="community" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors">Feedback/技術検証 (6)</button>
+            <div class="flex flex-wrap gap-1.5" role="group" aria-label="参考文献種別フィルタ">
+              <button data-ref-cat="all" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white transition-colors" aria-pressed="true">全て <span data-ref-count="all"></span></button>
+              <button data-ref-cat="official" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors" aria-pressed="false">公式資料 <span data-ref-count="official"></span></button>
+              <button data-ref-cat="mojira" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors" aria-pressed="false">公開イシュー <span data-ref-count="mojira"></span></button>
+              <button data-ref-cat="community" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors" aria-pressed="false">コミュニティ・技術資料 <span data-ref-count="community"></span></button>
+              <button data-ref-cat="standards" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors" aria-pressed="false">標準 <span data-ref-count="standards"></span></button>
+              <button data-ref-cat="research" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors" aria-pressed="false">UX研究 <span data-ref-count="research"></span></button>
             </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2 mb-3">
+            <label class="sr-only" for="reference-search">参考文献を検索</label>
+            <input id="reference-search" type="search" class="ref-search w-full rounded-lg border border-journal-border dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm" placeholder="資料名・機関名・番号で検索…" autocomplete="off" />
+            <p id="refs-result-count" class="shrink-0 self-center text-xs text-stone-500 dark:text-slate-400" aria-live="polite"></p>
           </div>
 
           <ol id="references-list" class="list-decimal list-inside space-y-3 text-xs sm:text-[13px] text-stone-700 dark:text-slate-300 leading-relaxed font-sans">
@@ -1761,6 +1845,18 @@
               <strong>Mojang Bug Tracker (Mojira).</strong> (2026, April 4). <em>MCPE-237838: Exit button unresponsive in Ore UI on Android devices (Affects v26.12)</em>.
               <a href="https://bugs.mojang.com/browse/MCPE/issues/MCPE-237838" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-mono text-[11px] ml-1"><span>[bugs.mojang.com/browse/MCPE/issues/MCPE-237838]</span><i class="bi bi-box-arrow-up-right"></i></a>
             </li>
+            <li data-ref-type="standards" id="ref-23">
+              <strong>World Wide Web Consortium.</strong> (2023). <em>Web Content Accessibility Guidelines (WCAG) 2.2</em>. SC 1.4.3は通常文字4.5:1、大きな文字3:1の最低コントラストを示す。<a href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-mono text-[11px] ml-1">[W3C Recommendation]</a>
+            </li>
+            <li data-ref-type="research" id="ref-24">
+              <strong>Nielsen Norman Group.</strong> (2015). <em>Legibility, Readability, and Comprehension: Making Users Read Your Words</em>. <a href="https://www.nngroup.com/articles/legibility-readability-comprehension/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-mono text-[11px] ml-1">[記事]</a>
+            </li>
+            <li data-ref-type="research" id="ref-25">
+              <strong>Nielsen Norman Group.</strong> (2017). <em>Typography for Glanceable Reading: Bigger Is Better</em>. 一瞥読みの研究結果を長文読解へ一般化しないという記事内の制約も併記する。<a href="https://www.nngroup.com/articles/glanceable-fonts/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-mono text-[11px] ml-1">[記事]</a>
+            </li>
+            <li data-ref-type="official" id="ref-26">
+              <strong>Mojang Studios.</strong> (2026, August 4). <em>Minecraft: Bedrock Edition 26.40 — User Interface and stability fixes</em>. 本文はUI修正・レシピブックのスクロール性能改善を掲載する。個別修正は当該ビルドの記録として扱う。<a href="https://feedback.minecraft.net/hc/en-us/articles/47787720931213-Minecraft-Bedrock-Edition-26-40" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 hover:underline font-mono text-[11px] ml-1">[公式リリースノート]</a>
+            </li>
           </ol>
         </article>
 
@@ -1769,7 +1865,7 @@
         <article id="sec-10" class="scroll-mt-20 rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border p-6 sm:p-9 shadow-2xs reveal-section paper-body">
           <div class="font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-400 uppercase tracking-widest mb-1">Appendix A. Verification Record</div>
           <h2 class="font-serif font-bold text-2xl sm:text-[1.75rem] mb-5 pb-3 border-b border-journal-border dark:border-scholarDark-border">10. 付録A：出典の検証記録・改訂履歴・利益相反</h2>
-          <p class="text-sm text-stone-700 dark:text-slate-300 mb-4">本稿で参照した一次情報のうち、2026年12月5日時点で存在を確認できたものを一覧にします。「存在確認」は、URLが検索結果またはページとして確認できたことを示します。本文中の個別の記述（数値・票数・修正版の対応）の照合は、上記の状態欄に記載がある項目を除き、未実施です。</p>
+          <p class="text-sm text-stone-700 dark:text-slate-300 mb-4">以下は関連資料の確認記録です。「本文確認」は該当する記述を資料本文で読んだこと、「存在確認」は公開URLの存在を確認したことを示します。前者も記載内容の真偽全般を保証するものではなく、チケット状態・票数・原因・修正版の対応は別途照合が必要です。</p>
           <div class="overflow-x-auto rounded-xl border border-journal-border dark:border-scholarDark-border mb-8">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -1800,15 +1896,20 @@
                 <tr><td class="p-3 font-mono">20</td><td class="p-3">content.zipe 脆弱性の報道（AUTOMATON）</td><td class="p-3">報道</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://automaton-media.com/articles/newsjp/20261117-479683/" target="_blank" rel="noopener noreferrer">https://automaton-media.com/articles/newsjp/20261117-479683/</a></td><td class="p-3 ref-status-ok">内容を確認（対象版 26.52〜26.63、修正 26.65）</td></tr>
                 <tr><td class="p-3 font-mono">21</td><td class="p-3">content.zipe 対策の案内（FinalBoss）</td><td class="p-3">報道・解説</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://finalboss.io/minecraft-bedrock-resource-pack-malware-risk-what-to-do-now" target="_blank" rel="noopener noreferrer">https://finalboss.io/minecraft-bedrock-resource-pack-malware-risk-what-to-do-now</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
                 <tr><td class="p-3 font-mono">22</td><td class="p-3">DarkGamerYT/OreUI-Viewer（コミュニティ製ツール）</td><td class="p-3">コミュニティ</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.github.com/DarkGamerYT/OreUI-Viewer" target="_blank" rel="noopener noreferrer">https://www.github.com/DarkGamerYT/OreUI-Viewer</a></td><td class="p-3 ref-status-ok">存在確認（react-facet ドキュメントの参照を明記）</td></tr>
-                <tr><td class="p-3 font-mono">23</td><td class="p-3">Noto Serif JP（本文書体）</td><td class="p-3">フォント配布</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://fontsource.org/fonts/noto-serif-jp" target="_blank" rel="noopener noreferrer">https://fontsource.org/fonts/noto-serif-jp</a></td><td class="p-3 ref-status-ok">存在確認（SIL Open Font License）</td></tr>
+                <tr><td class="p-3 font-mono">23</td><td class="p-3">Noto Serif JP（見出し書体）</td><td class="p-3">フォント配布</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://fontsource.org/fonts/noto-serif-jp" target="_blank" rel="noopener noreferrer">https://fontsource.org/fonts/noto-serif-jp</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">24</td><td class="p-3">WCAG 2.2（W3C Recommendation）</td><td class="p-3">標準</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">https://www.w3.org/TR/WCAG22/</a></td><td class="p-3 ref-status-ok">本文確認（関連基準を参照）</td></tr>
+                <tr><td class="p-3 font-mono">25</td><td class="p-3">NN/g: Legibility, Readability, and Comprehension (2015)</td><td class="p-3">UX解説</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.nngroup.com/articles/legibility-readability-comprehension/" target="_blank" rel="noopener noreferrer">https://www.nngroup.com/articles/legibility-readability-comprehension/</a></td><td class="p-3 ref-status-ok">本文確認</td></tr>
+                <tr><td class="p-3 font-mono">26</td><td class="p-3">NN/g: Typography for Glanceable Reading (2017)</td><td class="p-3">UX解説</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.nngroup.com/articles/glanceable-fonts/" target="_blank" rel="noopener noreferrer">https://www.nngroup.com/articles/glanceable-fonts/</a></td><td class="p-3 ref-status-ok">本文確認（研究の制約も確認）</td></tr>
+                <tr><td class="p-3 font-mono">27</td><td class="p-3">Minecraft Bedrock Edition 26.40 Changelog</td><td class="p-3">Mojang公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://feedback.minecraft.net/hc/en-us/articles/47787720931213-Minecraft-Bedrock-Edition-26-40" target="_blank" rel="noopener noreferrer">https://feedback.minecraft.net/hc/en-us/articles/47787720931213-Minecraft-Bedrock-Edition-26-40</a></td><td class="p-3 ref-status-ok">本文確認（26.40の記録として）</td></tr>
               </tbody>
             </table>
           </div>
           <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-2">A.2 改訂履歴</h3>
           <ul class="list-disc list-inside text-sm text-stone-700 dark:text-slate-300 mb-6">
-            <li>v1（2026年12月5日）: 初稿の公開。非査読の個人ドラフトとして作成。</li>
+            <li>v1（2026年12月5日）: 初稿を非査読の個人レビュー草稿として作成。</li>
             <li>v2（同日）: 学術誌名・ISSN・DOI・研究会名を削除。図表の数値を仮定値と明記。Mojiraの状態・票数の未確認箇所に注記。</li>
             <li>v4（同日）: 本文書体を明朝へ変更。出典一覧（付録A）を追加。目次の現在地表示、テキスト保存を追加。</li>
+            <li>v5（同日）: 参考文献検索と件数表示、フォント・文字サイズの保存、仮定モデルCSV出力を追加。実測値に見えうる図表・原因断定・引用説明を見直し、端末表示と操作を再確認。</li>
           </ul>
           <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-2">A.3 利益相反・資金・データの取り扱い</h3>
           <p class="text-sm text-stone-700 dark:text-slate-300 mb-3">利益相反: 申告すべき利益相反はありません。資金提供: なし。所属・学会: なし。</p>
@@ -1915,6 +2016,22 @@
 
       // 3-Mode Typography Preset Selector
       const fontPresetBtns = document.querySelectorAll('.font-preset-btn');
+      function syncFontPresetButtons(preset) {
+        fontPresetBtns.forEach(btn => {
+          const selected = btn.getAttribute('data-font-preset') === preset;
+          btn.setAttribute('aria-pressed', String(selected));
+          btn.className = selected
+            ? 'font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-700 text-white font-medium text-left transition-colors'
+            : 'font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left transition-colors';
+          const existingCheck = btn.querySelector('.bi-check2');
+          if (existingCheck) existingCheck.remove();
+          if (selected) {
+            const icon = document.createElement('i');
+            icon.className = 'bi bi-check2';
+            btn.appendChild(icon);
+          }
+        });
+      }
       fontPresetBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           const preset = btn.getAttribute('data-font-preset');
@@ -1923,35 +2040,29 @@
           if (preset === 'universal') document.body.classList.add('font-preset-universal');
           if (preset === 'sans') document.body.classList.add('font-preset-sans');
 
-          fontPresetBtns.forEach(b => {
-            const isSelected = b === btn;
-            b.className = isSelected
-              ? 'font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-700 text-white font-medium text-left transition-colors'
-              : 'font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left transition-colors';
-            const existingCheck = b.querySelector('.bi-check2');
-            if (existingCheck) existingCheck.remove();
-            if (isSelected) {
-              const icon = document.createElement('i');
-              icon.className = 'bi bi-check2';
-              b.appendChild(icon);
-            }
-          });
+          syncFontPresetButtons(preset);
           if (!window.__quietInit) showToast('本文書体プリセットを変更しました');
         });
       });
 
-      // Font Scale
-      const fontScaleBtns = document.querySelectorAll('.font-scale-btn');
-      fontScaleBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const scale = btn.getAttribute('data-font-scale');
-          document.documentElement.style.setProperty('--font-scale', scale);
-          fontScaleBtns.forEach(b => {
-            b.className = 'font-scale-btn py-1.5 rounded-lg font-mono border border-journal-border dark:border-slate-700 text-stone-600 dark:text-slate-300';
-          });
-          btn.className = 'font-scale-btn py-1.5 rounded-lg font-mono bg-emerald-700 text-white font-semibold';
+      // Continuous, accessible body text size control (100–200%).
+      const fontScaleSlider = document.getElementById('font-scale-slider');
+      const fontScaleValue = document.getElementById('font-scale-value');
+      function syncFontScaleUi(percent) {
+        const bounded = Math.min(200, Math.max(100, Math.round(percent / 5) * 5));
+        if (fontScaleSlider) {
+          fontScaleSlider.value = String(bounded);
+          fontScaleSlider.setAttribute('aria-valuetext', `${bounded}%`);
+        }
+        if (fontScaleValue) fontScaleValue.textContent = `${bounded}%`;
+        document.documentElement.style.setProperty('--font-scale', String(bounded / 100));
+      }
+      if (fontScaleSlider) {
+        fontScaleSlider.addEventListener('input', () => {
+          syncFontScaleUi(Number(fontScaleSlider.value));
+          savePrefs(currentPrefs());
         });
-      });
+      }
 
       // Theme Toggle
       const themeToggleBtn = document.getElementById('theme-toggle-btn');
@@ -1986,18 +2097,21 @@
         document.documentElement.classList.toggle('dark', prefs.theme === 'dark');
         syncThemeUi();
       }
-      if (prefs.scale) document.documentElement.style.setProperty('--font-scale', prefs.scale);
-      if (prefs.preset === 'serif') document.body.classList.add('font-preset-serif');
-      if (prefs.preset === 'universal') document.body.classList.add('font-preset-universal');
+      const storedScale = Number.parseFloat(prefs.scale || '1');
+      syncFontScaleUi(Number.isFinite(storedScale) ? storedScale * 100 : 100);
+      const storedPreset = ['serif', 'universal', 'sans'].includes(prefs.preset) ? prefs.preset : 'serif';
+      document.body.classList.remove('font-preset-serif', 'font-preset-universal', 'font-preset-sans');
+      document.body.classList.add(`font-preset-${storedPreset}`);
+      syncFontPresetButtons(storedPreset);
       function currentPrefs() {
         const b = document.body.classList;
         return {
           theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
           scale: document.documentElement.style.getPropertyValue('--font-scale') || '1',
-          preset: b.contains('font-preset-sans') ? 'sans' : b.contains('font-preset-universal') ? 'universal' : 'serif'
+          preset: b.contains('font-preset-serif') ? 'serif' : b.contains('font-preset-universal') ? 'universal' : 'sans'
         };
       }
-      document.querySelectorAll('.font-scale-btn, .font-preset-btn, #theme-toggle-btn').forEach(el => {
+      document.querySelectorAll('.font-preset-btn, #theme-toggle-btn').forEach(el => {
         el.addEventListener('click', () => setTimeout(() => savePrefs(currentPrefs()), 0));
       });
 
@@ -2035,7 +2149,7 @@
       if (copyBibtexBtn) {
         copyBibtexBtn.addEventListener('click', () => {
           const bibtex = `@misc{oreui2026draft,
-  title={Minecraft統合版（Bedrock Edition）における「Ore UI」の構造的欠陥・セキュリティ境界・人間工学的検証および次世代UIアーキテクチャの提言},
+  title={Minecraft統合版（Bedrock Edition）「Ore UI」— 公開記録にもとづく技術レビューと設計提案},
   author={個人による技術分析},
   note={Unpublished technical analysis draft; not peer-reviewed},
   year={2026}
@@ -2058,13 +2172,13 @@
       }
 
       /* =====================================================================
-         4. Verified Primary Source Database & Citation Inspector Modal
+         4. Source Record Index & Citation Inspector Modal
          ===================================================================== */
       const citationDatabase = {
         'MCPE-180677': {
           id: 'Mojira Bug Tracker • MCPE-180677',
           heading: 'Extreme performance downgrades in Ore UI vs JSON UI',
-          body: 'C++ネイティブJSON UIと比較して、Ore UI（Coherent Gameface）有効時にメニュー展開・リスト操作で顕著なFPS低下と初期ロード遅延が生じる事象を記録。公開Mojira記録の状態は「Unresolved」であり、26.60での改善は確認できていない。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Category: Performance / UI Rendering • Status: Unresolved（公開記録）',
           url: 'https://bugs.mojang.com/browse/MCPE-180677',
           urlLabel: 'Mojira で MCPE-180677 を開く'
@@ -2072,7 +2186,7 @@
         'MCPE-177148': {
           id: 'Mojira Bug Tracker • MCPE-177148',
           heading: 'Performance Issues on Nintendo Switch',
-          body: 'ARM Cortex-A57（1.02GHz）および共有メモリ4GB環境であるNintendo Switchにおいて、Ore UIのDOMレイアウト・JS実行がCPU/メモリボトルネックとなり、メニュー操作時の深刻なフレームドロップを引き起こす事象。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Platform: Nintendo Switch • Constraint: Single-Thread CPU & Memory Bandwidth',
           url: 'https://bugs.mojang.com/browse/MCPE-177148',
           urlLabel: 'Mojira で MCPE-177148 を開く'
@@ -2080,7 +2194,7 @@
         'MCPE-241962': {
           id: 'Mojira Bug Tracker • MCPE-241962 (Aug 20, 2026)',
           heading: 'Ore UI lags, is less responsive, and takes too long to load',
-          body: '2026年8月20日に登録された追跡イシュー。v26.0でのスケーリング統合後も、Ore UI画面全体の応答性低下とロード遅延が継続している事実を示す。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Reported: Aug 20, 2026 • Component: Ore UI Runtime',
           url: 'https://bugs.mojang.com/browse/MCPE/issues/MCPE-241962',
           urlLabel: 'Mojira で MCPE-241962 を開く'
@@ -2088,7 +2202,7 @@
         'MCPE-240822': {
           id: 'Mojira Bug Tracker • MCPE-240822 (July 18, 2026)',
           heading: 'Ore UI edge buttons lag severely in fullscreen on rounded-edge devices',
-          body: '2026年7月18日報告。角丸（ラウンドエッジ）ディスプレイを搭載したスマートフォン等で全画面表示を行った際、画面端付近のOre UIボタンのタップ応答が極端に遅延する不具合。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Reported: July 18, 2026 • Platform: Rounded-Edge Mobile Displays',
           url: 'https://bugs.mojang.com/browse/MCPE/issues/MCPE-240822',
           urlLabel: 'Mojira で MCPE-240822 を開く'
@@ -2096,7 +2210,7 @@
         'MCPE-188337': {
           id: 'Mojira Bug Tracker • MCPE-188337 (Reopened via MCPE-241869)',
           heading: 'Screen glitches for a split second after opening and exiting an Ore UI menu',
-          body: 'Ore UIメニューの開閉直後に画面が瞬時に乱れる描画同期バグ。2026年8月のMCPE-241869でも再オープンされており、ネイティブ3D描画コンテキストとGamefaceオーバーレイの切替不整合を示す。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Status: Reopened (Aug 2026) • Component: Gameface Overlay Compositor',
           url: 'https://bugs.mojang.com/browse/MCPE-188337',
           urlLabel: 'Mojira で MCPE-188337 を開く'
@@ -2104,15 +2218,15 @@
         'MCPE-240897': {
           id: 'Mojira Bug Tracker • MCPE-240897',
           heading: '接続エラーからプレイ画面に戻るとソフトロック状態になる (Bedrock 26.x)',
-          body: 'Bedrock 26.x系において、接続エラー等のサブ画面から「プレイ」画面へ戻った際にUI操作を受け付けなくなり進行不能（ソフトロック）に陥る重大バグ。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Version: Bedrock 26.x • Severity: Softlock / Progression Blocker',
           url: 'https://minecraftjapan.miraheze.org/wiki/Minecraft_(Bedrock)/%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%E5%B1%A5%E6%AD%B4',
-          urlLabel: 'バージョン履歴アーカイブで検証記録を確認'
+          urlLabel: 'バージョン履歴アーカイブを開く'
         },
         'MCPE-242746': {
           id: 'Mojira Bug Tracker • MCPE-242746 (Sept 18, 2026)',
           heading: 'Ore UI not loading (Critical Blocker in Bedrock 26.50)',
-          body: '「プレイ」ボタンを押下してもOre UIの初期化・描画が完了せず、ワールド一覧画面自体が開かない進行不能障害を記録したMojira検証チケット。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Affects Version: Bedrock 26.50 • Severity: Critical Blocker',
           url: 'https://bugs.mojang.com/browse/MCPE-242746',
           urlLabel: 'Mojira で MCPE-242746 を開く'
@@ -2120,7 +2234,7 @@
         'MCPE-179886': {
           id: 'Mojira Bug Tracker • MCPE-179886',
           heading: 'New Bedrock Ore UI Hardcoded',
-          body: 'Ore UIエンジンへ移行された画面はコンパイル済みJSバンドルにハードコードされており、リソースパックによるレイアウト・テーマ改変が不可能であることを確認したMojira追跡チケット。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Component: Ore UI Engine • Impact: Ecosystem Customization Lockout',
           url: 'https://bugs.mojang.com/browse/MCPE-179886',
           urlLabel: 'Mojira で MCPE-179886 を開く'
@@ -2128,7 +2242,7 @@
         'MCPE-180676': {
           id: 'Mojira Bug Tracker • MCPE-180676',
           heading: 'New Ore UI screens have blurry font/text',
-          body: 'Ore UIの新規画面において、Coherent Gameface上のスケーリング処理に起因してフォントおよびテキストが滲んで描画される視認性劣化バグ。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Component: Ore UI Typography / Gameface Scaling',
           url: 'https://bugs.mojang.com/browse/MCPE-180676',
           urlLabel: 'Mojira で MCPE-180676 を開く'
@@ -2136,7 +2250,7 @@
         'MCPE-241768': {
           id: 'Mojira Bug Tracker • MCPE-241768 (Fixed in Bedrock 26.60)',
           heading: 'Minecraft menu softlock and cant press any button with switch pro controller',
-          body: 'ワールド退出後のワールド選択画面等でNintendo Switch Proコントローラーの入力が完全に効かなくなるメニューソフトロック不具合。2026年10月のBedrock 26.60で修正。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Platform: Nintendo Switch • Fixed Version: Bedrock 26.60',
           url: 'https://bugs.mojang.com/browse/MCPE-241768',
           urlLabel: 'Mojira で MCPE-241768 を開く'
@@ -2144,7 +2258,7 @@
         'MCPE-243640': {
           id: 'Mojira Bug Tracker • MCPE-243640 (Resolved Nov 15, 2026)',
           heading: 'Softlock when pressing F4 on Ore UI main menu',
-          body: 'Ore UIメインメニューでのF4キー押下および起動直後の非同期競合によりUIが完全に進行不能（ソフトロック）に陥る不具合。2026年11月15日にMojiraで解決済みとして記録。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Component: Ore UI Main Menu • Resolved: Nov 15, 2026',
           url: 'https://bugs.mojang.com/browse/MCPE-243640',
           urlLabel: 'Mojira で MCPE-243640 を開く'
@@ -2152,7 +2266,7 @@
         'MCPE-223293': {
           id: 'Mojira Bug Tracker • MCPE-223293 (June 25, 2025 – Dec 2, 2026)',
           heading: 'Clicking the top 2 rows of pixels on certain Ore UI buttons does not register an input',
-          body: '一部Ore UIボタンの最上部2ピクセル列をクリックしても入力が認識されないCSSボックスモデル／ヒットボックス境界ズレ不具合。2025年6月の報告から18ヶ月後の2026年12月3日（Preview 27.0.20）でようやく修正された。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Created: June 25, 2025 • Fixed: Preview 27.0.20 (Dec 3, 2026)',
           url: 'https://bugs.mojang.com/browse/MCPE-223293',
           urlLabel: 'Mojira で MCPE-223293 を開く'
@@ -2160,7 +2274,7 @@
         'MCPE-237838': {
           id: 'Mojira Bug Tracker • MCPE-237838 (Affects v26.12)',
           heading: 'Exit button unresponsive in Ore UI on Android devices',
-          body: 'Android端末においてOre UI画面の終了（Exit）ボタンおよびシステム戻る導線が無反応になる不具合。OSネイティブ履歴スタックとGamefaceイベント処理の競合に起因。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Platform: Android • Affects: v26.12 • Resolved in 26.60',
           url: 'https://bugs.mojang.com/browse/MCPE/issues/MCPE-237838',
           urlLabel: 'Mojira で MCPE-237838 を開く'
@@ -2168,7 +2282,7 @@
         'PREVIEW-27-0-20': {
           id: 'Minecraft Official Release Notes • Beta & Preview 27.0.20 (Dec 3, 2026)',
           heading: 'Fixed Ore UI Button Top-Edge Clicks (MCPE-223293) & Script Eval Host Approval',
-          body: '2026年12月3日公開のBeta & Preview 27.0.20リリースノート。18ヶ月間未修正だったOre UIボタン上端クリック無視バグ（MCPE-223293）の修正およびスクリプト評価のホスト明示承認制を収録。',
+          body: '2026年12月3日公開とされるBeta & Preview 27.0.20のノート。MCPE-223293とスクリプト評価のホスト承認に関する記載を含む。本文・対象条件・修正内容は引用時に公式ノートで照合する。',
           meta: 'Published: Dec 3, 2026 • References: MCPE-223293',
           url: 'https://feedback.minecraft.net/hc/en-us/articles/50854070328845-Minecraft-Beta-Preview-27-0-20',
           urlLabel: 'Preview 27.0.20 公式リリースノートを開く'
@@ -2176,7 +2290,7 @@
         'ZENN-FACET': {
           id: 'Technical Architecture Analysis • Zenn (July 8, 2026)',
           heading: 'Reactに学んで宣言的UIフレームワークを作る — Mojang react-facet 構造分析',
-          body: 'Mojangのreact-facetおよびCoherent Gamefaceの採用背景・仮想DOMバイパス機構・ゲームUIにおける宣言的状態管理の利点とオーバーヘッドを解説した技術記事。',
+          body: 'React FacetとCoherent Gamefaceを扱う技術記事。採用背景や性能に関する説明は記事の記述として扱い、本稿では数値や内部実装を独立検証していない.',
           meta: 'Published: July 8, 2026 • Topic: Declarative Game UI & React Facet',
           url: 'https://zenn.dev/s4k1/articles/6c29073680ff21',
           urlLabel: 'Zenn 技術記事を開く'
@@ -2184,7 +2298,7 @@
         'DAMONGE-ZIPE': {
           id: 'Security Analysis • DAMONGE Report (Nov 19, 2026)',
           heading: 'マインクラフト統合版のリソースパック「content.zipe」脆弱性の仕組み解説',
-          body: 'リソースパック経由でOre UIスクリプトを改ざんし隠しスクリプトを実行できる脆弱性の構造と配布リスクを検証したレポート。',
+          body: 'content.zipeに関連する問題を説明する第三者記事。攻撃再現、影響する権限、対象範囲は本稿で独立検証しておらず、記述は報道内容の要約として扱う.',
           meta: 'Published: Nov 19, 2026 • Patched in Bedrock v26.65',
           url: 'https://damonge.com/post/minecraft-bedrock-resource-pack-rce',
           urlLabel: 'DAMONGE 解説記事を開く'
@@ -2192,7 +2306,7 @@
         'MCPE-243637': {
           id: 'Mojira Bug Tracker • MCPE-243637 (Fixed in Preview 26.70.22)',
           heading: 'Ore UI main menu displays "1." before the version number',
-          body: '2026年の年号ベースバージョニング導入後もOre UIメインメニュー側に旧来の"1."接頭辞がハードコードされていたため「1.26.70.20」と誤表示されていた不具合。Preview 26.70.22で修正。',
+          body: '公開イシュートラッカー上の個別記録。記載された症状・対象条件・状態を本稿では独立検証していない。内部原因、発生頻度、修正状況はリンク先で確認する。',
           meta: 'Affects Version: 26.70.20 • Fixed: Preview 26.70.22 (Oct 28, 2026)',
           url: 'https://bugs.mojang.com/browse/MCPE-243637',
           urlLabel: 'Mojira で MCPE-243637 を開く'
@@ -2200,15 +2314,15 @@
         'ZIPE-26-65': {
           id: 'Security Incident • Bedrock v26.52–26.63 (Patched in v26.65)',
           heading: 'リソースパック内「content.zipe」によるOre UIスクリプト改ざん脆弱性',
-          body: '2026年11月15日にアドオン開発者8Crafter氏が報告。リソースパックにcontent.zipeを含めることでOre UIのHTML/JSファイルを書き換え可能となり、フレンドリスト操作、Realmsストーリーズ投稿、IP取得、全ワールド削除、Windowsでの任意URI経由.bat実行の恐れがあった。11月16〜17日の26.65ホットフィックスで修正。',
+          body: '二次報道は、リソースパック内のcontent.zipeに関する問題とBedrock 26.52〜26.63、26.65での対応を報じている。具体的な攻撃手順、権限、影響範囲、修正内容は本稿で再現・独立検証していない。',
           meta: 'Discovered: Nov 15, 2026 by 8Crafter • Hotfix: Bedrock v26.65 (Nov 16–17, 2026)',
           url: 'https://automaton-media.com/articles/newsjp/20261117-479683/',
-          urlLabel: 'AUTOMATON 技術検証レポートを開く'
+          urlLabel: 'AUTOMATON の報道記事を開く'
         },
         'FB-49156372380685': {
           id: 'Minecraft Official Feedback • Post #49156372380685',
           heading: "Let's talk about updated main menu (Bedrock) — vote counts not verified",
-          body: '2026年9月30日公開・Preview 26.70.24実装の新メインメニューに対するMojang公式フィードバック募集スレッド。伝統的なMinecraftロゴとスプラッシュテキストの削除、設定ボタンの右上隅への縮小移動、Marketplaceおよび更衣室（課金導線）の強調配置に対して多数のコミュニティ批判が寄せられた。',
+          body: 'Minecraft公式フィードバック上のメインメニューに関する投稿。ここに記すのは投稿者の意見であり、票数・利用者全体の評価・Previewでの実装内容を本稿では独立確認していない。',
           meta: 'Published: Sept 30, 2026 • Demands: Restore Logo, Move Settings, Allow Customization',
           url: 'https://feedback.minecraft.net/hc/en-us/community/posts/49156372380685-Let-s-talk-about-updated-main-menu-Bedrock',
           urlLabel: 'Minecraft Feedback 公式スレッドを開く'
@@ -2240,7 +2354,7 @@
         'ORE-UI-REPO': {
           id: 'GitHub Open Source • Mojang/ore-ui',
           heading: 'Mojang/ore-ui & @react-facet Architecture',
-          body: 'Minecraft Bedrock EditionおよびMinecraft LegendsのUI構築基盤。TypeScriptとObservableベースの状態管理（@react-facet）を採用しているが、ゲームクライアント内ではコンパイル済みJSバンドルとしてロックされている。',
+          body: 'Mojangの公開リポジトリ。公開コードとREADMEに記載された範囲を参照する。特定ビルドのゲームクライアントへの組み込み方や、カスタマイズ可否はリポジトリの存在だけでは判断できない。',
           meta: 'Repository: github.com/Mojang/ore-ui • Stack: TypeScript, React Facet, Coherent Gameface',
           url: 'https://github.com/Mojang/ore-ui',
           urlLabel: 'GitHub で Mojang/ore-ui を開く'
@@ -2248,8 +2362,8 @@
         'CHANGELOG-26-60': {
           id: 'Minecraft Official Release Notes • Bedrock Edition 26.60',
           heading: 'Minecraft: Bedrock Edition 26.60 Changelog (Oct 27, 2026)',
-          body: 'アウトゲームOre UI画面の初期ロード時間改善（MCPE-180677）、Android戻るボタンの修正、およびSwitch Proコントローラーのソフトロック修正（MCPE-241768）を収録した公式チェンジログ。',
-          meta: 'Published: Oct 27, 2026 • References: MCPE-180677, MCPE-241768',
+          body: 'Bedrock 26.60の公式リリースノート。公開ページの存在は確認したが、Ore UI修正の個別記載とチケットの対応関係は本文で未確認。引用時に原文を照合する。',
+          meta: 'Published: Oct 27, 2026 • Issue-to-release mapping not independently verified',
           url: 'https://www.minecraft.net/ja-jp/article/minecraft--bedrock-edition-26-60-changelog',
           urlLabel: 'Minecraft.net 公式チェンジログを開く'
         },
@@ -2275,7 +2389,7 @@
           body: '2026年8月末に公開された開発中インベントリ・コンテナ画面（チェスト・作業台等）の動作映像記録。インゲームUIまでGamefaceオーバーレイ化されることによる入力遅延への懸念を喚起。',
           meta: 'Reported: Aug 31, 2026 • Community Discussion Archive',
           url: 'https://www.reddit.com/r/MinecraftBedrockers/comments/1w3kltc/the_wip_oreui_container_screens_in_action/',
-          urlLabel: '検証アーカイブを開く'
+          urlLabel: 'コミュニティ投稿を開く'
         }
       };
 
@@ -2289,7 +2403,7 @@
         document.getElementById('citation-source-id').textContent = record.id;
         document.getElementById('citation-source-heading').textContent = record.heading;
         document.getElementById('citation-source-body').textContent = record.body;
-        document.getElementById('citation-source-meta').textContent = record.meta;
+        document.getElementById('citation-source-meta').textContent = `${record.meta} • 症状・状態・原因・修正の記述はリンク先で照合してください。`;
 
         const linkBox = document.getElementById('citation-source-link-box');
         if (record.url) {
@@ -2302,7 +2416,7 @@
             </button>
           `;
           const copyUrlBtn = document.getElementById('copy-cite-url-btn');
-          if (copyUrlBtn) copyUrlBtn.addEventListener('click', () => copyTextToClipboard(record.url, '一次ソースURLをコピーしました'));
+          if (copyUrlBtn) copyUrlBtn.addEventListener('click', () => copyTextToClipboard(record.url, '参照URLをコピーしました'));
         } else {
           linkBox.innerHTML = '';
         }
@@ -2342,122 +2456,122 @@
 
       const pipelineConfigs = {
         json: {
-          headerTitle: 'JSON UI (C++ NATIVE) • TOTAL FRAME UI COST: 18.2 ms INIT / 3.8 ms STEADY',
+          headerTitle: 'JSON UI • ILLUSTRATIVE PROFILE (UNMEASURED)',
           badgeColor: '#10B981',
           accentColor: '#34D399',
           maxScaleMs: 160,
           stages: [
             {
               id: 'S1', name: '1. C++ Engine & Input', ms: 2.1, barColor: '#10B981',
-              thread: 'Main Game Thread (C++)',
-              memory: 'Zero-Copy Engine Structs',
-              security: 'No External Script Surface',
-              tickets: 'MCPE-223293 等のCSS判定ズレなし',
-              detail: 'OS・コントローラー・マウスの入力座標がC++エンジン内の単一AABB判定へ直接渡されるため、イベント変換遅延やヒットボックスのズレが発生しない。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
+              tickets: '関連記録（入力判定との因果関係は未確認）',
+              detail: '説明のためのステージ分割であり、対象ビルドの内部実装・入力経路・遅延を確認したものではない。'
             },
             {
               id: 'S2', name: '2. JSON Data Binding', ms: 4.5, barColor: '#059669',
-              thread: 'C++ UI Binding Worker',
-              memory: 'Static Arena Allocation',
-              security: 'Declarative Data Only (Safe)',
-              tickets: 'MCPE-179886 以前のリソースパック完全互換',
-              detail: '純粋な宣言的JSONツリーをエンジン起動時にパースし、Observableプロパティへ直接バインドする。JS仮想マシンやGCスパイクは一切存在しない。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
+              tickets: '関連記録（拡張範囲は未確認）',
+              detail: '説明のための仮定プロファイルであり、対象ビルドのメモリ挙動や実際の処理時間を示すものではない。'
             },
             {
               id: 'S3', name: '3. Native Virtual Layout', ms: 8.2, barColor: '#0D9488',
-              thread: 'C++ UI Compositor Thread',
-              memory: 'Viewport-Only Pool O(k)',
-              security: 'Strict Resource Sandbox',
-              tickets: 'Switchでも高速スクロール維持',
-              detail: '表示領域（ビューポート）内のリスト項目のみをプール再利用するため、保存ワールド数が200件を超えてもレイアウト計算量が一定に保たれる。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
+              tickets: '関連記録（機種別性能は未計測）',
+              detail: '仮想化を採用した場合の設計案を示す。リスト件数・計算量・効果は本稿で検証していない。'
             },
             {
               id: 'S4', name: '4. RenderDragon Output', ms: 3.4, barColor: '#34D399',
-              thread: 'RenderDragon GPU Queue',
-              memory: 'Unified Atlas Draw Calls',
-              security: 'Direct Swapchain Sync',
-              tickets: 'MCPE-188337 コンポジタ裂けなし',
-              detail: '3Dワールド描画と同一のRenderDragonコマンドバッファ内でUIクワッドを描画するため、画面開閉時のコンポジタ同期ズレやフォント滲みが生じない。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
+              tickets: '関連記録（描画方式との因果関係は未確認）',
+              detail: '描画経路と画面品質は対象ビルドで調査していない。効果は試作とフレーム計測で確かめる必要がある。'
             }
           ]
         },
         ore1: {
-          headerTitle: 'CURRENT ORE UI (GAMEFACE + JS VM) • BOTTLENECK LATENCY: 285.2 ms (> 16.67 ms BUDGET)',
+          headerTitle: 'ORE UI • ILLUSTRATIVE PROFILE (UNMEASURED)',
           badgeColor: '#F43F5E',
           accentColor: '#FB7185',
           maxScaleMs: 160,
           stages: [
             {
               id: 'S1', name: '1. C++ Core & IPC Bridge', ms: 14.0, barColor: '#F59E0B',
-              thread: 'Main Thread + IPC Serializer',
-              memory: 'JSON/Binary Marshalling Overhead',
-              security: 'Exposed Privileged IPC (content.zipe)',
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
               tickets: 'MCPE-242746, MCPE-240897, MCPE-237838',
-              detail: 'C++状態とWebオーバーレイ間でシリアライズ通信が発生。さらにC++側にWatchdog監視がないため、初期化失敗時に進行不能ソフトロックへ直行する。'
+              detail: 'このステージは仮の説明区分であり、内部通信や復帰経路、チケットとの因果関係を確認したものではない。'
             },
             {
               id: 'S2', name: '2. JS VM & React Facet', ms: 95.0, barColor: '#E11D48',
-              thread: 'Single-Threaded JS Engine',
-              memory: 'Dynamic JS Heap + GC Spikes',
-              security: 'Arbitrary JS Execution if Patched',
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
               tickets: 'MCPE-179886, Preview 26.70.23 Leak',
-              detail: 'React Facetにより標準React比約8%改善されたものの、コンパイル済みJSバンドル評価とヒープGCスパイクが低クロックCPU（Switch等）のフレーム予算を圧迫する。'
+              detail: '実行時間やGCの実測値はない。特定端末のフレーム予算への影響を結論づけない。'
             },
             {
               id: 'S3', name: '3. Gameface DOM / CSS', ms: 142.0, barColor: '#BE123C',
-              thread: 'Coherent Gameface Layout Engine',
-              memory: 'Full DOM Node Tree O(N)',
-              security: 'CSS Box Hit-Box Drift',
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
               tickets: 'MCPE-177148, MCPE-241962, MCPE-223293',
-              detail: 'HTML/CSSボックスモデル再計算と全ワールドDOM一括生成 O(N) が最大のボトルネック。さらにCSS擬似要素枠によりボタン上端2pxの判定欠落（MCPE-223293）を招いた。'
+              detail: 'DOM生成量やレイアウト計算の計測、チケット事象との実装上の因果関係は確認していない。'
             },
             {
               id: 'S4', name: '4. Web Overlay Compositor', ms: 34.2, barColor: '#FB7185',
-              thread: 'External WebView Texture Blit',
-              memory: 'Duplicate Offscreen RenderTarget',
-              security: 'UI / Game Context Desync',
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '仮定した検討項目（実測・実装未確認）',
+              security: '設計上の論点（監査・実装未確認）',
               tickets: 'MCPE-188337, MCPE-240822, MCPE-180676',
-              detail: 'ゲーム本体の上に独立したWebオーバーレイテクスチャを合成するため、開閉時の瞬時グリッチ（MCPE-188337）、フォント滲み（MCPE-180676）、画面端遅延が生じる。'
+              detail: '描画方式が個別報告の原因だとは確認していない。描画・入力の相関は対象端末で検証する必要がある。'
             }
           ]
         },
         ore2: {
-          headerTitle: 'PROPOSED ORE UI 2.0 (HYBRID GPU-NATIVE) • TOTAL PIPELINE: 12.9 ms (< 16.67 ms BUDGET)',
+          headerTitle: 'ORE UI 2.0 DESIGN PROPOSAL • ILLUSTRATIVE PROFILE',
           badgeColor: '#10B981',
           accentColor: '#34D399',
           maxScaleMs: 160,
           stages: [
             {
               id: 'S1', name: '1. C++ Core + Watchdog', ms: 1.8, barColor: '#10B981',
-              thread: 'C++ Engine + 1500ms Watchdog',
-              memory: 'Shared Ring-Buffer (Zero-Copy)',
-              security: 'Capability-Isolated IPC',
-              tickets: 'MCPE-242746 / 240897 自動復旧保証',
-              detail: '1500ms応答監視（Watchdog）によりソフトロックを根絶。さらに特権IPC（ワールド削除・URI起動）をUI描画コンテキストから物理的に分離する。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '設計案（実装・計測未実施）',
+              security: '提案上の論点（実装・監査未実施）',
+              tickets: '関連記録（復旧効果は未評価）',
+              detail: 'Watchdogと権限分離は設計候補であり、実装後も復旧率・誤検知・権限境界を試験で評価する。'
             },
             {
               id: 'S2', name: '2. @react-facet State Only', ms: 3.2, barColor: '#059669',
-              thread: 'Lightweight State Worker',
-              memory: 'Bounded Observable Graph',
-              security: 'ui_theme.json Declarative Sandbox',
-              tickets: 'MCPE-179886 解消 + content.zipe 根絶',
-              detail: 'Mojangの既存資産である@react-facetのリアクティブ状態管理のみを保持し、外観カスタムはスクリプト実行不可の公式ui_theme.jsonで安全に開放する。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '設計案（実装・計測未実施）',
+              security: '提案上の論点（実装・監査未実施）',
+              tickets: '関連記録（原因・修正状況は個別照合）',
+              detail: '宣言的テーマ形式は提案であり、公式仕様・実装・安全性評価が存在するものではない。'
             },
             {
               id: 'S3', name: '3. Adaptive Virtualizer', ms: 4.1, barColor: '#0D9488',
-              thread: 'C++ Native Layout Solver',
-              memory: 'Constant Viewport Window O(k)',
-              security: 'Unified AABB Hit-Box Geometry',
-              tickets: 'MCPE-223293 / 240822 構造的解決',
-              detail: '入力デバイス（PC/CS/タッチ）に応じて情報密度を自動最適化し、視覚矩形と当たり判定矩形を単一座標系に統一する。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '設計案（実装・計測未実施）',
+              security: '提案上の論点（実装・監査未実施）',
+              tickets: '関連記録（設計案の効果は未評価）',
+              detail: '入力方式に応じた表示密度とヒット領域の共有は設計仮説であり、操作成績を測定していない。'
             },
             {
               id: 'S4', name: '4. RenderDragon Direct GPU', ms: 3.8, barColor: '#34D399',
-              thread: 'RenderDragon Instanced Batcher',
-              memory: 'SDF Font Atlas + Quad Batch',
-              security: 'Single Swapchain Frame Sync',
-              tickets: '60Hz (16.67ms) / 120Hz (8.33ms) 予算内',
-              detail: 'Gameface HTMLオーバーレイを廃止し、RenderDragonのGPUインスタンシングとSDFテキスト描画へ直接コマンドを発行することで1フレーム以内の応答を達成する。'
+              thread: '仮定した区分名（実装・実スレッド未確認）',
+              memory: '設計案（実装・計測未実施）',
+              security: '提案上の論点（実装・監査未実施）',
+              tickets: 'フレーム予算との適合性は未計測',
+              detail: 'GPU直結描画は提案案である。実装可能性、互換性、1フレーム内の応答は未検証。'
             }
           ]
         }
@@ -2543,19 +2657,19 @@
                 <span class="px-2 py-0.5 rounded font-mono text-[11px] bg-emerald-700 text-white">${activeStage.id}</span>
                 <span>${activeStage.name} — ステージ詳細テレメトリ</span>
               </div>
-              <span class="font-mono text-xs font-bold ${mode === 'ore1' ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}">処理時間: ${activeStage.ms.toFixed(1)} ms</span>
+              <span class="font-mono text-xs font-bold ${mode === 'ore1' ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}">例示値: ${activeStage.ms.toFixed(1)} ms</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono">
               <div class="p-2.5 rounded-lg bg-journal-subtle dark:bg-scholarDark-subtle">
-                <div class="text-[10px] text-stone-500 dark:text-slate-400">EXECUTION THREAD</div>
+                <div class="text-[10px] text-stone-500 dark:text-slate-400">CONCEPTUAL STAGE (IMPLEMENTATION UNVERIFIED)</div>
                 <div class="font-semibold text-stone-800 dark:text-slate-200 mt-0.5">${activeStage.thread}</div>
               </div>
               <div class="p-2.5 rounded-lg bg-journal-subtle dark:bg-scholarDark-subtle">
-                <div class="text-[10px] text-stone-500 dark:text-slate-400">MEMORY &amp; ALLOCATION</div>
+                <div class="text-[10px] text-stone-500 dark:text-slate-400">MEMORY / ALLOCATION (NOT MEASURED)</div>
                 <div class="font-semibold text-stone-800 dark:text-slate-200 mt-0.5">${activeStage.memory}</div>
               </div>
               <div class="p-2.5 rounded-lg bg-journal-subtle dark:bg-scholarDark-subtle">
-                <div class="text-[10px] text-stone-500 dark:text-slate-400">VERIFIED EVIDENCE</div>
+                <div class="text-[10px] text-stone-500 dark:text-slate-400">RELATED RECORDS (CAUSAL LINK UNVERIFIED)</div>
                 <div class="font-semibold text-stone-800 dark:text-slate-200 mt-0.5">${activeStage.tickets}</div>
               </div>
             </div>
@@ -2638,18 +2752,46 @@
 
       const refCatBtns = document.querySelectorAll('.ref-cat-btn');
       const refItems = document.querySelectorAll('#references-list li');
+      const referenceSearch = document.getElementById('reference-search');
+      const refsResultCount = document.getElementById('refs-result-count');
+      let activeRefCategory = 'all';
+      function renderReferences() {
+        const term = (referenceSearch ? referenceSearch.value : '').trim().toLocaleLowerCase();
+        let visibleCount = 0;
+        const counts = Object.create(null);
+        refItems.forEach(li => {
+          const category = li.getAttribute('data-ref-type') || 'other';
+          const matchesSearch = !term || li.textContent.toLocaleLowerCase().includes(term);
+          if (matchesSearch) counts[category] = (counts[category] || 0) + 1;
+          const visible = matchesSearch && (activeRefCategory === 'all' || category === activeRefCategory);
+          li.classList.toggle('hidden', !visible);
+          if (visible) visibleCount += 1;
+        });
+        refCatBtns.forEach(btn => {
+          const category = btn.getAttribute('data-ref-cat');
+          const count = category === 'all' ? Object.values(counts).reduce((sum, value) => sum + value, 0) : (counts[category] || 0);
+          const countNode = btn.querySelector('[data-ref-count]');
+          if (countNode) countNode.textContent = `(${count})`;
+        });
+        if (refsResultCount) {
+          refsResultCount.textContent = term || activeRefCategory !== 'all'
+            ? `${visibleCount}件を表示（全${refItems.length}件中）`
+            : `全${visibleCount}件`;
+        }
+      }
       refCatBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          const rcat = btn.getAttribute('data-ref-cat');
+          activeRefCategory = btn.getAttribute('data-ref-cat') || 'all';
           refCatBtns.forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
             b.className = 'ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold border border-journal-border dark:border-slate-700 bg-journal-subtle dark:bg-slate-800 text-stone-700 dark:text-slate-300 transition-colors';
           });
           btn.className = 'ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white transition-colors';
-          refItems.forEach(li => {
-            li.classList.toggle('hidden', rcat !== 'all' && li.getAttribute('data-ref-type') !== rcat);
-          });
+          renderReferences();
         });
       });
+      if (referenceSearch) referenceSearch.addEventListener('input', renderReferences);
+      renderReferences();
 
       /* =====================================================================
          8. Executive Summary Modal, Full-Text Search (Ctrl+K) & Notes Modal
@@ -2687,7 +2829,7 @@
 
       if (copyMdSummaryBtn) {
         copyMdSummaryBtn.addEventListener('click', () => {
-          const md = `# Minecraft統合版「Ore UI」構造的欠陥と改善提言 要旨\n- **性能劣化**: Coherent Gameface＋React FacetによるDOM/JS実行負荷により、Switch(MCPE-177148)・全般遅延(MCPE-241962)・画面端ボタン遅延(MCPE-240822)が発生。\n- **人間工学的後退**: 2026年9月公開・Preview 26.70.24実装のメインメニュー(FB#49156372380685)ではロゴが消去され、設定ボタンのFitts難易度IDが4.25倍悪化。\n- **セキュリティ境界**: 2026年11月のcontent.zipe脆弱性(v26.52–26.63, v26.65修正)で特権Webランタイムの危険性が露呈。\n- **解決策 (Ore UI 2.0)**: React Facet状態管理とRenderDragon GPUネイティブ描画の分離、宣言的ui_theme.json、デバイス適応密度、C++ Watchdog実装。`;
+          const md = `# Minecraft統合版「Ore UI」公開記録レビュー\n\n公開更新履歴、イシュー、技術資料、コミュニティ投稿を整理した非査読レビューです。記録された個別報告から、発生頻度や共通原因は推定できません。セキュリティ関連は二次報道を含み、攻撃再現は行っていません。数値は説明用の仮定です。\n\n- **性能・入力**: 公開資料にはロードや入力に関する記録がありますが、UI方式の比較実測はありません。\n- **メニュー設計**: 公開フィードバックの意見を紹介します。利用者全体の評価やFittsの法則による実画面測定とは区別します。\n- **設計案**: 状態管理と描画の分離、限定的な宣言的テーマ、入力方式に応じた密度を今後比較できる提案として示します。効果は未評価です。`;
           copyTextToClipboard(md, '研究要旨をMarkdown形式でコピーしました');
         });
       }
@@ -2733,7 +2875,7 @@
                   <span class="font-semibold">図1：フレーム予算ウォーターフォール</span><span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">FIG.1</span>
                 </button>
                 <button type="button" data-cmd-jump="#table-4-anchor" class="cmd-jump-btn flex items-center justify-between p-2.5 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left">
-                  <span class="font-semibold">表IV：Mojiraバグ・脆弱性監査台帳</span><span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">TABLE IV</span>
+                  <span class="font-semibold">表IV：公開イシュー・報道の分類表</span><span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">TABLE IV</span>
                 </button>
                 <button type="button" data-cmd-jump="#sec-5" class="cmd-jump-btn flex items-center justify-between p-2.5 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left">
                   <span class="font-semibold">第5.1節：4画面UI比較シミュレータ</span><span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">SIM</span>
@@ -2745,7 +2887,7 @@
                   <span class="font-semibold">第6章：次世代 Ore UI 2.0 設計仕様</span><span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">SPEC</span>
                 </button>
                 <button type="button" data-cmd-jump="#sec-9" class="cmd-jump-btn flex items-center justify-between p-2.5 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left">
-                  <span class="font-semibold">第9章：検証済み一次ソースリンク集 (22)</span><span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">LINKS</span>
+                  <span class="font-semibold">第9章：参考文献・関連資料 (26)</span><span class="font-mono text-[10px] text-emerald-700 dark:text-emerald-400">LINKS</span>
                 </button>
               </div>
             </div>
@@ -2928,16 +3070,16 @@
         if (currentSimMode === 'bad') {
           simModeBadBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-rose-700 text-white shadow-sm transition-all flex items-center gap-1.5';
           simModeGoodBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-stone-600 dark:text-slate-400 transition-all flex items-center gap-1.5';
-          simWindowTitle.textContent = 'Bedrock Preview 26.70.24 — 現行 Ore UI (Gameface Overlay)';
+          simWindowTitle.textContent = '公開投稿を参考にした概念図 — 実画面の再現ではありません';
           simLatencyBadge.className = 'px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30';
-          simLatencyBadge.textContent = 'Frame Time: 34.2 ms • Switch Latency: 780 ms';
+          simLatencyBadge.textContent = '概念図 • 性能値・実機遅延は未測定';
           simDiagnosticBar.className = 'px-4 py-3 bg-rose-950/75 border-t border-rose-800/50 text-xs sm:text-sm text-rose-200 flex items-start gap-2.5';
         } else {
           simModeGoodBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white shadow-sm transition-all flex items-center gap-1.5';
           simModeBadBtn.className = 'px-3 py-1 rounded-lg text-xs font-semibold text-stone-600 dark:text-slate-400 transition-all flex items-center gap-1.5';
-          simWindowTitle.textContent = 'Proposed Ore UI 2.0 — RenderDragon GPU Batcher + Adaptive Density';
+          simWindowTitle.textContent = '再設計の提案案 — 実装・性能評価は未実施';
           simLatencyBadge.className = 'px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-          simLatencyBadge.textContent = 'Frame Time: 12.9 ms (総パイプライン・仮定値) • Switch Latency: 42 ms (仮定値)';
+          simLatencyBadge.textContent = '提案の概念図 • 実装・性能値は未確認';
           simDiagnosticBar.className = 'px-4 py-3 bg-emerald-950/75 border-t border-emerald-800/50 text-xs sm:text-sm text-emerald-200 flex items-start gap-2.5';
         }
 
@@ -2946,7 +3088,7 @@
             simViewportContent.innerHTML = `
               <div class="relative space-y-4">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="font-mono text-rose-400">[Minecraftロゴ・スプラッシュテキスト消失: #49359926354445]</span>
+                  <span class="font-mono text-rose-400">比較用の説明ラベル（公開投稿の逐語引用ではありません）</span>
                   <span class="px-2 py-1 rounded bg-slate-800 text-slate-400 border border-slate-700" title="右上隅に追いやられた設定アイコン"><i class="bi bi-gear"></i></span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-5 items-center pt-2">
@@ -2954,7 +3096,7 @@
                     <button class="w-full py-2.5 px-4 rounded-lg bg-slate-800 text-left text-xs font-bold">プレイ</button>
                     <button class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 text-white text-left text-xs font-bold flex items-center justify-between">
                       <span>マーケットプレイス</span>
-                      <span class="text-[10px] bg-black/30 px-1.5 py-0.5 rounded">注目広告</span>
+                      <span class="text-[10px] bg-black/30 px-1.5 py-0.5 rounded">おすすめ枠（例）</span>
                     </button>
                     <button class="w-full py-2.5 px-4 rounded-lg bg-indigo-600/80 text-white text-left text-xs font-bold">更衣室（スキン購入）</button>
                   </div>
@@ -2965,22 +3107,22 @@
                 </div>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-exclamation-diamond-fill text-rose-400 mt-0.5 shrink-0"></i><span><strong>実証された問題点（Feedback #49156372380685 / #50337457531277）：</strong>象徴的なMinecraftロゴが消失し、最も重要な「設定」が右上隅の小アイコンへ追いやられ（Fitts ID=5.61 bits）、画面内で唯一カラフルに強調されているのがMarketplaceボタンになっています。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-info-circle text-rose-300 mt-0.5 shrink-0"></i><span><strong>公開投稿を参考にした概念図：</strong>ロゴ、設定ボタン、Marketplaceの配置は比較用に作成した例であり、特定ビルドの実画面や利用者評価を再現・測定したものではありません。</span>`;
           } else {
             simViewportContent.innerHTML = `
               <div class="flex flex-col items-center justify-center text-center py-2 space-y-4">
                 <div>
                   <div class="font-serif font-extrabold text-3xl sm:text-4xl tracking-widest text-white">MINECRAFT</div>
-                  <div class="font-latinSerif italic text-xs text-amber-300 mt-0.5">60 FPS Native GPU UI • Sandboxed via ui_theme.json!</div>
+                  <div class="font-latinSerif italic text-xs text-amber-300 mt-0.5">メニュー再設計の提案案 • 概念図</div>
                 </div>
                 <div class="w-full max-w-md space-y-2">
                   <button class="w-full py-2.5 px-4 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
                     <i class="bi bi-lightning-charge-fill"></i>
-                    <span>前回のワールドへ即座に復帰（サバイバル本拠点）</span>
+                    <span>最近のワールドへ（導線案）</span>
                   </button>
                   <div class="grid grid-cols-2 gap-2">
                     <button class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs">ワールド・マルチプレイ</button>
-                    <button class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5"><i class="bi bi-gear-fill"></i><span>設定（Fitts ID=1.32）</span></button>
+                    <button class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs flex items-center justify-center gap-1.5"><i class="bi bi-gear-fill"></i><span>設定（表示例）</span></button>
                   </div>
                   <div class="grid grid-cols-2 gap-2">
                     <button class="py-1.5 px-3 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 text-xs">更衣室</button>
@@ -2989,17 +3131,17 @@
                 </div>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-check-circle-fill text-emerald-400 mt-0.5 shrink-0"></i><span><strong>Ore UI 2.0 改善効果：</strong>Minecraftロゴとスプラッシュテキストを復元し、「直近ワールド即復帰」とラベル付き「設定」ボタンを主導線へ復帰させました。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-info-circle text-emerald-300 mt-0.5 shrink-0"></i><span><strong>提案案：</strong>ロゴ表示、最近使ったワールドへの導線、明示ラベル付き設定ボタンを組み合わせた例です。改善効果は未評価です。</span>`;
           }
         } else if (currentSimScreen === 'pause') {
           if (currentSimMode === 'bad') {
             simViewportContent.innerHTML = `
               <div class="max-w-md mx-auto space-y-3 py-2">
-                <div class="text-center font-mono text-xs text-rose-400">ポーズ画面（Pause Screen Fiasco 再現）</div>
+                <div class="text-center font-mono text-xs text-rose-400">ポーズ画面の配置例（仮想画面）</div>
                 <button class="w-full py-2.5 px-4 rounded-lg bg-slate-800 text-xs font-bold">ゲームに戻る</button>
                 <button class="w-full py-2.5 px-4 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-between">
                   <span>マーケットプレイスを開く</span>
-                  <span class="text-[10px] font-mono">PROMOTED</span>
+                  <span class="text-[10px] font-mono">表示例</span>
                 </button>
                 <div class="grid grid-cols-2 gap-2">
                   <button class="py-2 px-3 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 text-xs">設定（格下げ配置）</button>
@@ -3007,13 +3149,13 @@
                 </div>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-exclamation-diamond-fill text-rose-400 mt-0.5 shrink-0"></i><span><strong>ポーズ画面騒動の問題点：</strong>ゲーム一時停止中にプレイヤーが最も必要とする「設定」や「終了」よりも「Marketplace」が上位かつ強調表示され、誤クリックと不快感を引き起こしました。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-exclamation-diamond-fill text-rose-400 mt-0.5 shrink-0"></i><span><strong>配置仮説の比較例：</strong>復帰・設定・終了・商業要素の優先順位をどう設計するかを示す仮想画面です。現行画面の再現、誤クリック率、利用者評価を示すものではありません。</span>`;
           } else {
             simViewportContent.innerHTML = `
               <div class="max-w-md mx-auto space-y-2.5 py-2">
                 <div class="flex items-center justify-between text-xs font-mono text-slate-400 pb-1 border-b border-slate-800">
-                  <span>GAME PAUSED • 座標: X: 248, Y: 64, Z: -912</span>
-                  <span class="text-emerald-400">60 FPS</span>
+                  <span>GAME PAUSED • 配置案</span>
+                  <span class="text-emerald-400">仮想例</span>
                 </div>
                 <button class="w-full py-2.5 px-4 rounded-lg bg-emerald-700 text-white text-xs font-bold">ゲームに戻る (Esc)</button>
                 <button class="w-full py-2.5 px-4 rounded-lg bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5"><i class="bi bi-sliders"></i><span>設定（ビデオ・操作・サウンド）</span></button>
@@ -3024,7 +3166,7 @@
                 <button class="w-full py-2 px-4 rounded-lg bg-slate-900 border border-slate-700 text-rose-300 text-xs font-semibold">セーブしてタイトルへ戻る</button>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-check-circle-fill text-emerald-400 mt-0.5 shrink-0"></i><span><strong>Ore UI 2.0 改善効果：</strong>一時停止中の商業バナーを排除し、「ゲームに戻る」「設定」「セーブして終了」という本来のゲーム操作階層を厳格に遵守しています。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-info-circle text-emerald-300 mt-0.5 shrink-0"></i><span><strong>提案案：</strong>ゲーム復帰・設定・終了を並べた一例です。商業要素の配置評価やタスク成功率は測定していません。</span>`;
           }
         } else if (currentSimScreen === 'play') {
           if (currentSimMode === 'bad') {
@@ -3037,17 +3179,17 @@
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-                    <div class="h-16 rounded bg-slate-800 flex items-center justify-center text-[11px] font-mono text-slate-500">[巨大カード余白・検索バーなし]</div>
+                    <div class="h-16 rounded bg-slate-800 flex items-center justify-center text-[11px] font-mono text-slate-500">カード配置の比較例</div>
                     <div class="font-bold text-xs">サバイバル本拠点ワールド</div>
                   </div>
                   <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2 opacity-75">
-                    <div class="h-16 rounded bg-slate-800 flex items-center justify-center text-[11px] font-mono text-slate-500">[スクロール時FPS低下中: MCPE-241962]</div>
+                    <div class="h-16 rounded bg-slate-800 flex items-center justify-center text-[11px] font-mono text-slate-500">サムネイル領域（比較例）</div>
                     <div class="font-bold text-xs">レッドストーン検証場</div>
                   </div>
                 </div>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-exclamation-diamond-fill text-rose-400 mt-0.5 shrink-0"></i><span><strong>プレイ画面の問題点（MCPE-180677 / MCPE-241962 / MCPE-240897）：</strong>一画面に2件しか表示できず、ワールド検索機能も不在。さらに多数ワールド環境で一括DOM生成 O(N) が走り深刻なラグが発生します。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-info-circle text-rose-300 mt-0.5 shrink-0"></i><span><strong>検討用の仮想レイアウト：</strong>カード密度や検索欄は比較用の例です。特定バージョンの画面・報告内容・表示件数・描画方式を再現または検証していません。</span>`;
           } else {
             simViewportContent.innerHTML = `
               <div class="space-y-2.5 text-xs">
@@ -3059,7 +3201,7 @@
                   </div>
                   <div class="flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 border border-slate-700 text-slate-300">
                     <i class="bi bi-search text-emerald-400"></i>
-                    <span>ワールド名・シード検索 (仮想化リスト O(k))</span>
+                    <span>検索とリスト表示（提案案）</span>
                   </div>
                 </div>
                 <div class="divide-y divide-slate-800 rounded-lg border border-slate-800 bg-slate-900/70">
@@ -3082,7 +3224,7 @@
                 </div>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-check-circle-fill text-emerald-400 mt-0.5 shrink-0"></i><span><strong>Ore UI 2.0 改善効果：</strong>画面外の要素を生成しない仮想化リスト（Virtualization）と検索バーにより、ワールド数が200件を超えても11ms以下で瞬時にスクロール・起動できます。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-info-circle text-emerald-300 mt-0.5 shrink-0"></i><span><strong>提案案：</strong>検索と仮想化リストを組み合わせた概念例です。実装、ワールド数別性能、起動時間は測定していません。</span>`;
           }
         } else if (currentSimScreen === 'settings') {
           if (currentSimMode === 'bad') {
@@ -3095,17 +3237,17 @@
                   <div class="p-2 text-slate-400">アクセシビリティ</div>
                 </div>
                 <div class="col-span-8 space-y-3">
-                  <div class="text-amber-400 font-mono text-[11px]"><i class="bi bi-exclamation-circle"></i> 横断検索なし・画面端ボタン遅延（MCPE-240822）</div>
+                  <div class="text-amber-400 font-mono text-[11px]"><i class="bi bi-exclamation-circle"></i> 検索導線・操作応答に関する検討例</div>
                   <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 flex justify-between">
                     <span>視野（FOV）</span><span class="font-mono">70.0°</span>
                   </div>
                   <div class="p-3 rounded-lg bg-slate-900 border border-slate-800 flex justify-between">
-                    <span>UIテーマカスタマイズ</span><span class="font-mono text-rose-400">非対応（ロック済: MCPE-179886）</span>
+                    <span>UIテーマカスタマイズ</span><span class="font-mono text-rose-400">要望・公開記録との照合例</span>
                   </div>
                 </div>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-exclamation-diamond-fill text-rose-400 mt-0.5 shrink-0"></i><span><strong>設定画面の問題点：</strong>項目配置が大幅に変更されたにもかかわらず横断検索が存在せず、リソースパックによる安全なUIテーマ変更設定もロックされています。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-exclamation-diamond-fill text-rose-400 mt-0.5 shrink-0"></i><span><strong>確認上の注意：</strong>表示は論点整理のための仮想画面です。設定の現行仕様、対象バージョン、個別チケットの内容・状態は出典リンク先で照合してください。</span>`;
           } else {
             simViewportContent.innerHTML = `
               <div class="space-y-2.5 text-xs">
@@ -3114,7 +3256,7 @@
                     <i class="bi bi-search text-emerald-400"></i>
                     <span class="text-slate-200">全設定を横断検索（チャンク, 座標, UI密度...）</span>
                   </div>
-                  <span class="font-mono text-[11px] text-emerald-400">ui_theme.json 有効</span>
+                  <span class="font-mono text-[11px] text-emerald-400">テーマ設定（提案）</span>
                 </div>
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between px-3 py-2 rounded bg-slate-900 border border-slate-800">
@@ -3122,8 +3264,8 @@
                     <span class="font-mono px-2 py-0.5 rounded bg-emerald-700/30 text-emerald-300">PC高密度モード (Compact)</span>
                   </div>
                   <div class="flex items-center justify-between px-3 py-2 rounded bg-slate-900 border border-slate-800">
-                    <span>公式UIテーマプロファイル（サンドボックス済）</span>
-                    <span class="font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200">Java Classic Dark Pack</span>
+                    <span>UIテーマプロファイル（仮想例）</span>
+                    <span class="font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-200">Classic Dark（仮称）</span>
                   </div>
                   <div class="flex items-center justify-between px-3 py-2 rounded bg-slate-900 border border-slate-800">
                     <span>表示距離（チャンク数）</span>
@@ -3132,7 +3274,7 @@
                 </div>
               </div>
             `;
-            simDiagnosticBar.innerHTML = `<i class="bi bi-check-circle-fill text-emerald-400 mt-0.5 shrink-0"></i><span><strong>Ore UI 2.0 改善効果：</strong>全設定のインクリメンタル検索に加え、UI密度切替と権限分離された公式UIテーマ適用をネイティブ統合しています。</span>`;
+            simDiagnosticBar.innerHTML = `<i class="bi bi-info-circle text-emerald-300 mt-0.5 shrink-0"></i><span><strong>提案案：</strong>設定検索、表示密度、テーマ選択を備える想定を図示しています。すべて仮想UIであり、現行機能の有無や改善効果を示すものではありません。</span>`;
           }
         }
       }
@@ -3182,7 +3324,7 @@
 
         labKatexOutput.innerHTML = `
           <div>
-            <div class="font-mono text-[10.5px] text-stone-500 dark:text-slate-400 mb-1">1. UI描画フレーム時間 ($T_{\\text{UI}} + T_{\\text{GC}}$ vs 予算 ${profile.budget} ms)</div>
+            <div class="font-mono text-[10.5px] text-stone-500 dark:text-slate-400 mb-1">1. UI描画フレーム時間の仮定モデル ($T_{\\text{UI}} + T_{\\text{GC}}$ vs 予算 ${profile.budget} ms)</div>
             <div>$$T_{\\text{OreUI1}}(N=${worlds}) = ${ore1UiTime}\\text{ ms} \\quad \\text{vs.} \\quad T_{\\text{OreUI2}}(k=10) = ${ore2UiTime}\\text{ ms}$$</div>
           </div>
           <div class="pt-2 border-t border-journal-border dark:border-slate-800">
@@ -3194,15 +3336,50 @@
 
         if (exceedsBudget) {
           labVerdictBox.className = 'p-3 rounded-xl text-xs font-medium bg-rose-500/10 border border-rose-500/25 text-rose-800 dark:text-rose-300';
-          labVerdictBox.innerHTML = `<i class="bi bi-exclamation-triangle-fill mr-1.5"></i><strong>フレーム予算超過：</strong>${profile.label} では現行Ore UIのUI処理だけで ${ore1UiTime} ms を消費し、許容予算（${profile.budget} ms）を超過してフレームドロップが発生します。Ore UI 2.0 では ${ore2UiTime} ms に収束します。`;
+          labVerdictBox.innerHTML = `<i class="bi bi-exclamation-triangle-fill mr-1.5"></i><strong>仮定モデル上の比較：</strong>入力した条件と例示係数ではUI時間を ${ore1UiTime} ms と推定し、フレーム予算 ${profile.budget} ms を上回ります。これは実機測定やフレームドロップの確認ではありません。提案案の仮定値は ${ore2UiTime} ms です。`;
         } else {
           labVerdictBox.className = 'p-3 rounded-xl text-xs font-medium bg-emerald-500/10 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300';
-          labVerdictBox.innerHTML = `<i class="bi bi-check-circle-fill mr-1.5"></i><strong>予算内動作：</strong>現在のパラメータではフレーム予算（${profile.budget} ms）内に収まっていますが、Ore UI 2.0 ではさらに約 ${Math.round((1 - parseFloat(ore2UiTime) / parseFloat(ore1UiTime)) * 100)}% のUI負荷削減が可能です。`;
+          labVerdictBox.innerHTML = `<i class="bi bi-check-circle-fill mr-1.5"></i><strong>仮定モデル上の比較：</strong>入力した条件と例示係数ではUI時間を ${ore1UiTime} ms と推定し、フレーム予算 ${profile.budget} ms を下回ります。これは実機測定ではありません。提案案の仮定値は ${ore2UiTime} ms です。`;
         }
       }
 
       [labDeviceSelect, labWorldsSlider, labDistSlider, labWidthSlider].forEach(el => {
         if (el) el.addEventListener('input', updateKatexLab);
+      });
+      const exportModelCsvBtn = document.getElementById('export-model-csv-btn');
+      if (exportModelCsvBtn) exportModelCsvBtn.addEventListener('click', () => {
+        const profile = deviceProfiles[labDeviceSelect.value];
+        const worlds = Number.parseInt(labWorldsSlider.value, 10);
+        const distance = Number.parseInt(labDistSlider.value, 10);
+        const width = Number.parseInt(labWidthSlider.value, 10);
+        const uiEstimate = (profile.baseUi + worlds * profile.perWorld).toFixed(2);
+        const proposalEstimate = (3.4 + Math.min(10, worlds) * 0.04).toFixed(2);
+        const idBits = Math.log2((2 * distance) / width + 1).toFixed(2);
+        const pointerEstimate = Math.round(120 + 150 * Number.parseFloat(idBits));
+        const rows = [
+          ['項目', '値', '単位・注記'],
+          ['出力種別', '説明用の仮定モデル', '実機測定値ではない'],
+          ['対象プロファイル', profile.label, '例示条件'],
+          ['登録ワールド数', worlds, '件'],
+          ['フレーム予算', profile.budget, 'ms'],
+          ['現行案のUI時間推定', uiEstimate, 'ms・例示係数による'],
+          ['提案案のUI時間推定', proposalEstimate, 'ms・例示係数による'],
+          ['ポインタ移動距離 D', distance, 'px'],
+          ['ターゲット幅 W', width, 'px'],
+          ['Fitts ID', idBits, 'bits・簡略式'],
+          ['ポインティング時間推定', pointerEstimate, 'ms・例示式'],
+          ['生成日時', new Date().toISOString(), 'UTC']
+        ];
+        const csv = '\\uFEFF' + rows.map(row => row.map(value => `"${String(value).replaceAll('"', '""')}"`).join(',')).join('\\r\\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'ore-ui-analysis-assumptions.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
       updateKatexLab();
 
@@ -3259,19 +3436,19 @@
           },
           series: [
             {
-              name: '旧 JSON UI (C++)',
+              name: '旧 JSON UI (仮定例・未計測)',
               type: 'bar',
               data: [45, 52, 38, 95],
               itemStyle: { color: '#64748B', borderRadius: [3, 3, 0, 0] }
             },
             {
-              name: '現行 Ore UI (Gameface)',
+              name: 'Ore UI (仮定例・未計測)',
               type: 'bar',
               data: [260, 310, 290, 780],
               itemStyle: { color: '#BE123C', borderRadius: [3, 3, 0, 0] }
             },
             {
-              name: '改善提言 Ore UI 2.0',
+              name: 'Ore UI 2.0提案 (仮定例・未計測)',
               type: 'bar',
               data: [22, 26, 20, 42],
               itemStyle: { color: '#059669', borderRadius: [3, 3, 0, 0] }
@@ -3315,14 +3492,14 @@
                 },
                 {
                   value: [30, 38, 35, 10, 25, 40],
-                  name: '現行 Ore UI',
+                  name: 'Ore UI (仮定例・未調査)',
                   lineStyle: { color: '#BE123C', width: 2 },
                   itemStyle: { color: '#BE123C' },
                   areaStyle: { color: 'rgba(190, 18, 60, 0.16)' }
                 },
                 {
                   value: [96, 92, 95, 94, 96, 98],
-                  name: '改善提言 Ore UI 2.0',
+                  name: 'Ore UI 2.0提案 (仮定例・未計測)',
                   lineStyle: { color: '#059669', width: 2.5 },
                   itemStyle: { color: '#059669' },
                   areaStyle: { color: 'rgba(5, 150, 105, 0.2)' }
@@ -3357,13 +3534,13 @@
           },
           series: [
             {
-              name: '現行 Ore UI',
+              name: 'Ore UI (仮定例・未調査)',
               type: 'bar',
               data: [6, 3, 6, 4],
               itemStyle: { color: '#BE123C', borderRadius: [0, 3, 3, 0] }
             },
             {
-              name: '改善提言 Ore UI 2.0',
+              name: 'Ore UI 2.0提案 (仮定例・未計測)',
               type: 'bar',
               data: [2, 2, 2, 1],
               itemStyle: { color: '#059669', borderRadius: [0, 3, 3, 0] }
@@ -3392,14 +3569,14 @@
             yAxis: [
               {
                 type: 'value',
-                name: '検証不具合数',
+                name: '任意の例示値',
                 nameTextStyle: { color: subTextColor, fontSize: 10 },
                 axisLabel: { color: subTextColor, fontSize: 10 },
                 splitLine: { lineStyle: { color: splitLineColor } }
               },
               {
                 type: 'value',
-                name: '反発指数',
+                name: '任意の例示値',
                 max: 100,
                 nameTextStyle: { color: subTextColor, fontSize: 10 },
                 axisLabel: { color: subTextColor, fontSize: 10 },
@@ -3408,13 +3585,13 @@
             ],
             series: [
               {
-                name: '主要UI回帰不具合(累計群)',
+                name: '例示系列A (実数の集計ではない)',
                 type: 'bar',
                 data: [4, 7, 14, 19, 28, 35],
                 itemStyle: { color: '#D97706', borderRadius: [3, 3, 0, 0] }
               },
               {
-                name: 'コミュニティ批判指数 (Feedback基準)',
+                name: '例示系列B (投稿評価の集計ではない)',
                 type: 'line',
                 yAxisIndex: 1,
                 smooth: true,
@@ -3479,7 +3656,7 @@
       const copyApaBtn = document.getElementById('copy-apa-btn');
       if (copyApaBtn) {
         copyApaBtn.addEventListener('click', () => {
-          const apa = '個人による技術分析. (2026). Minecraft統合版「Ore UI」の構造的課題と設計提言 [非査読ドラフト]. 作成日 2026年12月5日.';
+          const apa = '個人による技術分析. (2026). Minecraft統合版「Ore UI」の公開記録レビュー [非査読ドラフト]. 作成日 2026年12月5日.';
           copyTextToClipboard(apa, 'APA形式の引用文をコピーしました');
         });
       }
