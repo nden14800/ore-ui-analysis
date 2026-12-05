@@ -15,7 +15,7 @@
   <!-- Google Fonts: Source Serif 4, Shippori Mincho B1, Zen Old Mincho, Plus Jakarta Sans, IBM Plex Sans JP, BIZ UDPGothic, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Shippori+Mincho+B1:wght@600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;0,8..60,700;1,8..60,400;1,8..60,600&family=Zen+Old+Mincho:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <!-- Bootstrap Icons Latest Version (v1.13.2) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css" />
@@ -33,9 +33,9 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Shippori Mincho B1"', '"Zen Old Mincho"', '"Source Serif 4"', 'Georgia', 'serif'],
+            serif: ['"Noto Serif JP"', '"Source Serif 4"', 'Georgia', 'serif'],
             latinSerif: ['"Source Serif 4"', '"Shippori Mincho B1"', 'Georgia', 'serif'],
-            sans: ['"Plus Jakarta Sans"', '"IBM Plex Sans JP"', 'sans-serif'],
+            sans: ['"Noto Sans JP"', '"Plus Jakarta Sans"', 'sans-serif'],
             universal: ['"BIZ UDPGothic"', '"IBM Plex Sans JP"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
@@ -85,9 +85,9 @@
     }
 
     body {
-      font-family: "Plus Jakarta Sans", "IBM Plex Sans JP", sans-serif;
-      font-size: calc(15.75px * var(--font-scale));
-      line-height: 1.88;
+      font-family: "Noto Serif JP", "Source Serif 4", serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.95;
       letter-spacing: 0.018em;
       font-feature-settings: "palt" 1;
       font-variant-numeric: tabular-nums;
@@ -98,7 +98,7 @@
 
     /* Typography Preset 2: Full Scholarly Monograph Mincho */
     body.font-preset-serif {
-      font-family: "Zen Old Mincho", "Shippori Mincho B1", "Source Serif 4", Georgia, serif;
+      font-family: "Noto Serif JP", "Source Serif 4", Georgia, serif;
       letter-spacing: 0.025em;
       line-height: 1.96;
     }
@@ -239,6 +239,20 @@
       background: rgba(113, 113, 122, 0.5);
     }
 
+    body.font-preset-sans { font-family: "Noto Sans JP", "Plus Jakarta Sans", sans-serif; line-height: 1.85; }
+    body.font-preset-universal { font-family: "BIZ UDPGothic", "Noto Sans JP", sans-serif; }
+    .paper-body p { text-align: justify; text-justify: inter-character; text-indent: 1em; }
+    .paper-body h3 { margin-top: 1.6rem; }
+    .paper-abstract { border-left: 3px solid #047857; padding-left: 1rem; }
+    .dark .paper-abstract { border-left-color: #34D399; }
+    figure.paper-fig { margin: 1.5rem 0; }
+    figcaption.paper-cap { font-size: 0.8rem; color: #64748B; text-align: center; margin-top: 0.5rem; }
+    .ref-entry { padding-left: 2.2em; text-indent: -2.2em; }
+    .ref-status-ok { color: #047857; font-weight: 600; }
+    .ref-status-no { color: #B45309; font-weight: 600; }
+    .dark .ref-status-ok { color: #34D399; }
+    .dark .ref-status-no { color: #FBBF24; }
+    .sup-note { color: #047857; font-size: 0.72em; vertical-align: super; }
     /* Scroll-spy active TOC item */
     .toc-link.toc-active {
       background-color: rgba(4, 120, 87, 0.1) !important;
@@ -499,11 +513,11 @@
             <div class="font-mono text-[10.5px] font-bold uppercase tracking-wider text-stone-500 dark:text-slate-400">本文書体プリセット</div>
             <div class="grid grid-cols-1 gap-1.5">
               <button data-font-preset="sans" class="font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-700 text-white font-medium text-left transition-colors">
-                <span>現代学術誌（Plus Jakarta + IBM Plex + しっぽり明朝）</span>
+                <span>ゴシック（Noto Sans JP）</span>
                 <i class="bi bi-check2"></i>
               </button>
               <button data-font-preset="serif" class="font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left transition-colors">
-                <span>格調論文明朝（Source Serif 4 + Zen Old明朝）</span>
+                <span>論文明朝（Noto Serif JP・既定）</span>
               </button>
               <button data-font-preset="universal" class="font-preset-btn flex items-center justify-between px-3 py-2 rounded-xl border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-left transition-colors">
                 <span>高視認ユニバーサル（BIZ UDPゴシック）</span>
@@ -655,6 +669,7 @@
             <li><a href="#sec-7" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">7. 考察・妥当性への脅威・結論</a></li>
             <li><a href="#sec-8" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">8. よくある質問（厳選7問）</a></li>
             <li><a href="#sec-9" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">9. 参考文献・一次リンク集 (22件)</a></li>
+            <li><a href="#sec-10" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">10. 出典の検証記録・改訂履歴</a></li>
           </ul>
         </nav>
 
@@ -1749,6 +1764,56 @@
           </ol>
         </article>
 
+
+        <!-- SECTION 10: Verification record, changelog & statements (appendix) -->
+        <article id="sec-10" class="scroll-mt-20 rounded-2xl bg-journal-sheet dark:bg-scholarDark-sheet border border-journal-border dark:border-scholarDark-border p-6 sm:p-9 shadow-2xs reveal-section paper-body">
+          <div class="font-mono text-xs font-semibold text-emerald-800 dark:text-emerald-400 uppercase tracking-widest mb-1">Appendix A. Verification Record</div>
+          <h2 class="font-serif font-bold text-2xl sm:text-[1.75rem] mb-5 pb-3 border-b border-journal-border dark:border-scholarDark-border">10. 付録A：出典の検証記録・改訂履歴・利益相反</h2>
+          <p class="text-sm text-stone-700 dark:text-slate-300 mb-4">本稿で参照した一次情報のうち、2026年12月5日時点で存在を確認できたものを一覧にします。「存在確認」は、URLが検索結果またはページとして確認できたことを示します。本文中の個別の記述（数値・票数・修正版の対応）の照合は、上記の状態欄に記載がある項目を除き、未実施です。</p>
+          <div class="overflow-x-auto rounded-xl border border-journal-border dark:border-scholarDark-border mb-8">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-journal-subtle dark:bg-scholarDark-subtle border-b border-journal-border dark:border-scholarDark-border font-mono">
+                  <th class="p-3 font-semibold">#</th><th class="p-3 font-semibold">資料名</th><th class="p-3 font-semibold">種別</th><th class="p-3 font-semibold">URL</th><th class="p-3 font-semibold">確認状況</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-journal-border dark:divide-scholarDark-border">
+                <tr><td class="p-3 font-mono">1</td><td class="p-3">react-facet API Overview（公式ドキュメント）</td><td class="p-3">Mojang公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://react-facet.mojang.com/docs/api/overview" target="_blank" rel="noopener noreferrer">https://react-facet.mojang.com/docs/api/overview</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">2</td><td class="p-3">Mojang/ore-ui（GitHub 公式リポジトリ）</td><td class="p-3">Mojang公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://github.com/mojang/ore-ui" target="_blank" rel="noopener noreferrer">https://github.com/mojang/ore-ui</a></td><td class="p-3 ref-status-ok">存在確認・説明文を確認</td></tr>
+                <tr><td class="p-3 font-mono">3</td><td class="p-3">Coherent Gameface（製品ページ）</td><td class="p-3">Coherent Labs</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://coherent-labs.com/products/coherent-gameface" target="_blank" rel="noopener noreferrer">https://coherent-labs.com/products/coherent-gameface</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">4</td><td class="p-3">Coherent Gameface C++ ドキュメント概要</td><td class="p-3">Coherent Labs</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://docs.coherent-labs.com/cpp-gameface/" target="_blank" rel="noopener noreferrer">https://docs.coherent-labs.com/cpp-gameface/</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">5</td><td class="p-3">Fitts (1954) 論文（PubMed 掲載）</td><td class="p-3">学術データベース</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://pubmed.ncbi.nlm.nih.gov/13174710" target="_blank" rel="noopener noreferrer">https://pubmed.ncbi.nlm.nih.gov/13174710</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">6</td><td class="p-3">Fitts (1954) 論文 PDF（講義資料）</td><td class="p-3">大学講義資料</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.cs.princeton.edu/courses/archive/fall08/cos436/FittsJEP1954.pdf" target="_blank" rel="noopener noreferrer">https://www.cs.princeton.edu/courses/archive/fall08/cos436/FittsJEP1954.pdf</a></td><td class="p-3 ref-status-ok">存在確認（原典との照合は未実施）</td></tr>
+                <tr><td class="p-3 font-mono">7</td><td class="p-3">Mojira MCPE-180677（Ore UI と JSON UI の性能差）</td><td class="p-3">Mojira</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://bugs.mojang.com/browse/MCPE-180677" target="_blank" rel="noopener noreferrer">https://bugs.mojang.com/browse/MCPE-180677</a></td><td class="p-3 ref-status-ok">状態: Unresolved を確認</td></tr>
+                <tr><td class="p-3 font-mono">8</td><td class="p-3">Mojira MCPE-171084（UI 全般の性能低下の長期報告）</td><td class="p-3">Mojira</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://bugs-legacy.mojang.com/browse/MCPE-171084" target="_blank" rel="noopener noreferrer">https://bugs-legacy.mojang.com/browse/MCPE-171084</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">9</td><td class="p-3">Mojira MCPE-180757（HBUI テクスチャの配置場所）</td><td class="p-3">Mojira</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://bugs-legacy.mojang.com/browse/MCPE-180757" target="_blank" rel="noopener noreferrer">https://bugs-legacy.mojang.com/browse/MCPE-180757</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">10</td><td class="p-3">Mojira MCPE-232972（ローディングスピナーの速度）</td><td class="p-3">Mojira 関連サイト</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://mojira.dev/MCPE-232972" target="_blank" rel="noopener noreferrer">https://mojira.dev/MCPE-232972</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">11</td><td class="p-3">公式フィードバック「Remove ORE UI」</td><td class="p-3">公式フィードバック</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://feedback.minecraft.net/hc/en-us/community/posts/44749035549581-Remove-ORE-UI" target="_blank" rel="noopener noreferrer">https://feedback.minecraft.net/hc/en-us/community/posts/44749035549581-Remove-ORE-UI</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">12</td><td class="p-3">公式フィードバック「Remove ore ui or optimize it…」</td><td class="p-3">公式フィードバック</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://feedback.minecraft.net/hc/en-us/community/posts/48323556032141-Remove-ore-ui-or-optimize-it-and-make-it-editable-by-resource-packs" target="_blank" rel="noopener noreferrer">https://feedback.minecraft.net/hc/en-us/community/posts/48323556032141-Remove-ore-ui-or-optimize-it-and-make-it-editable-by-resource-packs</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">13</td><td class="p-3">公式フィードバック「Let's talk about our updated settings」</td><td class="p-3">公式フィードバック</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://feedback.minecraft.net/hc/en-us/community/posts/36960637452557" target="_blank" rel="noopener noreferrer">https://feedback.minecraft.net/hc/en-us/community/posts/36960637452557</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">14</td><td class="p-3">公式フィードバック「Let's talk about the updated game menu」</td><td class="p-3">公式フィードバック</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://feedback.minecraft.net/hc/en-us/community/posts/39426823687693" target="_blank" rel="noopener noreferrer">https://feedback.minecraft.net/hc/en-us/community/posts/39426823687693</a></td><td class="p-3 ref-status-no">存在確認（票数は未確認）</td></tr>
+                <tr><td class="p-3 font-mono">15</td><td class="p-3">change.org 請願「Stop enforcing the Ore UI」</td><td class="p-3">署名サイト</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.change.org/p/minecraft-bedrock-stop-enforcing-the-ore-ui" target="_blank" rel="noopener noreferrer">https://www.change.org/p/minecraft-bedrock-stop-enforcing-the-ore-ui</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">16</td><td class="p-3">Minecraft 公式「メニュー再設計」告知記事</td><td class="p-3">Mojang 公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://minecraft.net/article/were-redesigning-minecrafts-menus" target="_blank" rel="noopener noreferrer">https://minecraft.net/article/were-redesigning-minecrafts-menus</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">17</td><td class="p-3">Bedrock 26.10 チェンジログ</td><td class="p-3">Mojang 公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.minecraft.net/article/minecraft-26-10-bedrock-changelog" target="_blank" rel="noopener noreferrer">https://www.minecraft.net/article/minecraft-26-10-bedrock-changelog</a></td><td class="p-3 ref-status-ok">存在確認（Ore UI 関連の修正を含むことを確認）</td></tr>
+                <tr><td class="p-3 font-mono">18</td><td class="p-3">Bedrock 26.60 チェンジログ（日本語版）</td><td class="p-3">Mojang 公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.minecraft.net/ja-jp/article/minecraft--bedrock-edition-26-60-changelog" target="_blank" rel="noopener noreferrer">https://www.minecraft.net/ja-jp/article/minecraft--bedrock-edition-26-60-changelog</a></td><td class="p-3 ref-status-no">存在確認（本文中の Ore UI 修正の記載は未確認）</td></tr>
+                <tr><td class="p-3 font-mono">19</td><td class="p-3">公式フィードバック 2026年9月のプレビュー告知</td><td class="p-3">Mojang 公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://feedback.minecraft.net/hc/en-us/articles/48602411551629/" target="_blank" rel="noopener noreferrer">https://feedback.minecraft.net/hc/en-us/articles/48602411551629/</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">20</td><td class="p-3">content.zipe 脆弱性の報道（AUTOMATON）</td><td class="p-3">報道</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://automaton-media.com/articles/newsjp/20261117-479683/" target="_blank" rel="noopener noreferrer">https://automaton-media.com/articles/newsjp/20261117-479683/</a></td><td class="p-3 ref-status-ok">内容を確認（対象版 26.52〜26.63、修正 26.65）</td></tr>
+                <tr><td class="p-3 font-mono">21</td><td class="p-3">content.zipe 対策の案内（FinalBoss）</td><td class="p-3">報道・解説</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://finalboss.io/minecraft-bedrock-resource-pack-malware-risk-what-to-do-now" target="_blank" rel="noopener noreferrer">https://finalboss.io/minecraft-bedrock-resource-pack-malware-risk-what-to-do-now</a></td><td class="p-3 ref-status-ok">存在確認</td></tr>
+                <tr><td class="p-3 font-mono">22</td><td class="p-3">DarkGamerYT/OreUI-Viewer（コミュニティ製ツール）</td><td class="p-3">コミュニティ</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.github.com/DarkGamerYT/OreUI-Viewer" target="_blank" rel="noopener noreferrer">https://www.github.com/DarkGamerYT/OreUI-Viewer</a></td><td class="p-3 ref-status-ok">存在確認（react-facet ドキュメントの参照を明記）</td></tr>
+                <tr><td class="p-3 font-mono">23</td><td class="p-3">Noto Serif JP（本文書体）</td><td class="p-3">フォント配布</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://fontsource.org/fonts/noto-serif-jp" target="_blank" rel="noopener noreferrer">https://fontsource.org/fonts/noto-serif-jp</a></td><td class="p-3 ref-status-ok">存在確認（SIL Open Font License）</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-2">A.2 改訂履歴</h3>
+          <ul class="list-disc list-inside text-sm text-stone-700 dark:text-slate-300 mb-6">
+            <li>v1（2026年12月5日）: 初稿の公開。非査読の個人ドラフトとして作成。</li>
+            <li>v2（同日）: 学術誌名・ISSN・DOI・研究会名を削除。図表の数値を仮定値と明記。Mojiraの状態・票数の未確認箇所に注記。</li>
+            <li>v4（同日）: 本文書体を明朝へ変更。出典一覧（付録A）を追加。目次の現在地表示、テキスト保存を追加。</li>
+          </ul>
+          <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mb-2">A.3 利益相反・資金・データの取り扱い</h3>
+          <p class="text-sm text-stone-700 dark:text-slate-300 mb-3">利益相反: 申告すべき利益相反はありません。資金提供: なし。所属・学会: なし。</p>
+          <p class="text-sm text-stone-700 dark:text-slate-300">データ・コードの取り扱い: 本稿で示す数値は仮定値であり、実測データはありません。ソースコード（HTML・JavaScript）は公開リポジトリ（https://github.com/nden14800/ore-ui-analysis）で管理しています。</p>
+        </article>
       </main>
     </div>
   </div>
@@ -1853,9 +1918,10 @@
       fontPresetBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           const preset = btn.getAttribute('data-font-preset');
-          document.body.classList.remove('font-preset-serif', 'font-preset-universal');
+          document.body.classList.remove('font-preset-serif', 'font-preset-universal', 'font-preset-sans');
           if (preset === 'serif') document.body.classList.add('font-preset-serif');
           if (preset === 'universal') document.body.classList.add('font-preset-universal');
+          if (preset === 'sans') document.body.classList.add('font-preset-sans');
 
           fontPresetBtns.forEach(b => {
             const isSelected = b === btn;
@@ -1870,7 +1936,7 @@
               b.appendChild(icon);
             }
           });
-          showToast('本文書体プリセットを変更しました');
+          if (!window.__quietInit) showToast('本文書体プリセットを変更しました');
         });
       });
 
@@ -1924,11 +1990,11 @@
       if (prefs.preset === 'serif') document.body.classList.add('font-preset-serif');
       if (prefs.preset === 'universal') document.body.classList.add('font-preset-universal');
       function currentPrefs() {
+        const b = document.body.classList;
         return {
           theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light',
           scale: document.documentElement.style.getPropertyValue('--font-scale') || '1',
-          preset: document.body.classList.contains('font-preset-serif') ? 'serif'
-                : document.body.classList.contains('font-preset-universal') ? 'universal' : 'sans'
+          preset: b.contains('font-preset-sans') ? 'sans' : b.contains('font-preset-universal') ? 'universal' : 'serif'
         };
       }
       document.querySelectorAll('.font-scale-btn, .font-preset-btn, #theme-toggle-btn').forEach(el => {
@@ -3359,6 +3425,34 @@
             ]
           });
         }
+      }
+
+      // 起動時の書体反映（保存値、既定は明朝）
+      window.__quietInit = true;
+      document.querySelector(`.font-preset-btn[data-font-preset="${prefs.preset || 'serif'}"]`)?.click();
+      window.__quietInit = false;
+
+      // テキスト保存・論文の全文ダウンロード
+      const urlBtnEl = document.getElementById('copy-url-btn');
+      if (urlBtnEl) {
+        const txtBtn = document.createElement('button');
+        txtBtn.id = 'save-txt-btn';
+        txtBtn.className = 'py-1.5 px-2 rounded-lg border border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 flex items-center justify-center gap-1 font-medium col-span-2';
+        txtBtn.innerHTML = '<i class="bi bi-file-earmark-text"></i><span>本文をテキストで保存</span>';
+        urlBtnEl.parentElement.appendChild(txtBtn);
+        txtBtn.addEventListener('click', () => {
+          const body = document.querySelector('main')?.innerText || '';
+          const text = document.title + '\n\n' + body;
+          const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'ore-ui-analysis.txt';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          showToast('テキストを保存しました', 'bi-download');
+        });
       }
 
       // 目次のスクロール連動（現在読んでいる章をハイライト）
