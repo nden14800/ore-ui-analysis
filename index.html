@@ -215,10 +215,27 @@
 
     /* FAQ Accordion */
     .faq-content {
-      display: none;
+      display: grid;
+      grid-template-rows: 0fr;
+      visibility: hidden;
+      transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.3s;
     }
     .faq-item.open .faq-content {
-      display: block;
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+    .faq-item .faq-inner {
+      overflow: hidden;
+      min-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      border-top-width: 0;
+      transition: padding 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-width 0.3s;
+    }
+    .faq-item.open .faq-inner {
+      padding-top: 0.75rem;
+      padding-bottom: 1rem;
+      border-top-width: 1px;
     }
     .faq-item.open .faq-chevron {
       transform: rotate(180deg);
