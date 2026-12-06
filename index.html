@@ -34,28 +34,32 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Shippori Mincho B1"', '"Noto Serif JP"', '"Source Serif 4"', 'Georgia', 'serif'],
+            serif: ['"Zen Kaku Gothic New"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
             latinSerif: ['"Source Serif 4"', '"Shippori Mincho B1"', 'Georgia', 'serif'],
             sans: ['"Zen Kaku Gothic New"', '"Noto Sans JP"', '"Plus Jakarta Sans"', 'sans-serif'],
             universal: ['"BIZ UDPGothic"', '"IBM Plex Sans JP"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
+            emerald: {
+              50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8',
+              500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81'
+            },
             journal: {
-              bg: '#F7F6F2',
+              bg: '#F5F6F8',
               sheet: '#FFFFFF',
-              subtle: '#F1EFEA',
-              border: '#E2DFD5',
-              ink: '#18181B',
+              subtle: '#F3F4F6',
+              border: '#E5E7EB',
+              ink: '#111827',
               muted: '#4B5563',
             },
             scholarDark: {
-              bg: '#090D16',
-              sheet: '#0F1624',
-              subtle: '#151F32',
-              border: '#202C42',
-              ink: '#F1F5F9',
-              muted: '#94A3B8',
+              bg: '#0A0E17',
+              sheet: '#111827',
+              subtle: '#1A2233',
+              border: '#263044',
+              ink: '#F3F4F6',
+              muted: '#9CA3AF',
             }
           },
           animation: {
@@ -83,9 +87,9 @@
   <style>
     :root {
       --font-scale: 1;
-      --reader-ink: #1f2937;
-      --reader-muted: #526071;
-      --reader-accent: #087354;
+      --reader-ink: #111827;
+      --reader-muted: #4B5563;
+      --reader-accent: #4f46e5;
     }
 
     html { font-size: calc(16px * var(--font-scale)); }
@@ -93,8 +97,8 @@
     body {
       font-family: "Noto Sans JP", system-ui, sans-serif;
       font-size: calc(17px * var(--font-scale));
-      line-height: 1.88;
-      letter-spacing: 0.012em;
+      line-height: 1.8;
+      letter-spacing: 0.004em;
       font-feature-settings: "palt" 1;
       font-variant-numeric: tabular-nums;
       text-rendering: optimizeLegibility;
@@ -103,7 +107,7 @@
     }
 
     h1, h2, h3, h4, .font-serif {
-      font-family: "Shippori Mincho B1", "Noto Serif JP", "Source Serif 4", Georgia, serif;
+      font-family: "Zen Kaku Gothic New", "Noto Sans JP", system-ui, sans-serif;
       line-height: 1.5;
       letter-spacing: 0.005em;
     }
@@ -148,10 +152,10 @@
       padding-right: 0.14em;
       padding-top: 0.06em;
       font-weight: 700;
-      color: #047857;
+      color: #4338ca;
     }
     .dark .academic-dropcap::first-letter {
-      color: #34D399;
+      color: #818cf8;
     }
 
     /* Subtle Paper Grid */
@@ -168,10 +172,10 @@
 
     /* Theorem / Principle Box */
     .theorem-box {
-      border-left: 3.5px solid #047857;
+      border-left: 3.5px solid #4338ca;
     }
     .dark .theorem-box {
-      border-left: 3.5px solid #10B981;
+      border-left: 3.5px solid #6366f1;
     }
 
     /* KaTeX Equation Containers */
@@ -198,7 +202,7 @@
       animation: highlightPulse 2.2s ease-out;
     }
     @keyframes highlightPulse {
-      0% { background-color: rgba(16, 185, 129, 0.32); }
+      0% { background-color: rgba(99, 102, 241, 0.32); }
       100% { background-color: transparent; }
     }
 
@@ -267,34 +271,34 @@
     body.font-preset-universal { font-family: "BIZ UDPGothic", "Noto Sans JP", sans-serif; }
     .paper-body p { text-align: justify; text-justify: inter-character; text-indent: 1em; }
     .paper-body h3 { margin-top: 1.6rem; }
-    .paper-abstract { border-left: 3px solid #047857; padding-left: 1rem; }
-    .dark .paper-abstract { border-left-color: #34D399; }
+    .paper-abstract { border-left: 3px solid #4338ca; padding-left: 1rem; }
+    .dark .paper-abstract { border-left-color: #818cf8; }
     figure.paper-fig { margin: 1.5rem 0; }
     figcaption.paper-cap { font-size: 0.8rem; color: #64748B; text-align: center; margin-top: 0.5rem; }
     .ref-entry { padding-left: 2.2em; text-indent: -2.2em; }
-    .ref-status-ok { color: #047857; font-weight: 600; }
+    .ref-status-ok { color: #4338ca; font-weight: 600; }
     .ref-status-no { color: #B45309; font-weight: 600; }
-    .dark .ref-status-ok { color: #34D399; }
+    .dark .ref-status-ok { color: #818cf8; }
     .dark .ref-status-no { color: #FBBF24; }
-    .sup-note { color: #047857; font-size: 0.72em; vertical-align: super; }
+    .sup-note { color: #4338ca; font-size: 0.72em; vertical-align: super; }
     /* Scroll-spy active TOC item */
     .toc-link.toc-active {
-      background-color: rgba(4, 120, 87, 0.1) !important;
-      color: #047857 !important;
+      background-color: rgba(67, 56, 202, 0.1) !important;
+      color: #4338ca !important;
       font-weight: 600;
     }
     .dark .toc-link.toc-active {
-      color: #34D399 !important;
+      color: #818cf8 !important;
       background-color: rgba(52, 211, 153, 0.12) !important;
     }
 
     /* Keyboard focus visibility */
     a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
-      outline: 2px solid #047857;
+      outline: 2px solid #4338ca;
       outline-offset: 2px;
     }
     .dark a:focus-visible, .dark button:focus-visible, .dark [tabindex]:focus-visible {
-      outline-color: #34D399;
+      outline-color: #818cf8;
     }
 
     /* Respect reduced-motion preference */
@@ -318,9 +322,9 @@
     .paper-body, main > article { overflow-wrap: anywhere; }
     .paper-body p { max-width: 76ch; }
     .cite-ref { min-height: 28px; display: inline-flex; align-items: center; }
-    .reader-size-control input[type="range"] { accent-color: #087354; }
+    .reader-size-control input[type="range"] { accent-color: #4f46e5; }
     .reader-size-control output { min-width: 3.5rem; text-align: right; font-variant-numeric: tabular-nums; }
-    .ref-search:focus-visible { outline: 2px solid #087354; outline-offset: 2px; }
+    .ref-search:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
     #refs-result-count { font-variant-numeric: tabular-nums; }
     #lab-katex-output { min-width: 0; max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
     .evidence-label { font-size: 0.72rem; line-height: 1.4; }
@@ -330,7 +334,7 @@
     .dark .evidence-direct { color: #a7f3d0; background: #103b32; }
     .dark .evidence-secondary { color: #fde68a; background: #422f12; }
     .dark .evidence-hypothesis { color: #ddd6fe; background: #31204b; }
-    .method-card { border-top: 3px solid #087354; }
+    .method-card { border-top: 3px solid #4f46e5; }
     @media (max-width: 640px) {
       body { font-size: calc(16px * var(--font-scale)); line-height: 1.82; }
       #reader-settings-popover { position: fixed; top: 4.25rem; left: 0.75rem; right: 0.75rem; width: auto; max-height: calc(100dvh - 5rem); overflow-y: auto; }
@@ -370,6 +374,14 @@
         transform: none !important;
       }
     }
+
+    /* ---- Modern refresh: flat neutral surfaces, single accent, no drop cap ---- */
+    .academic-dropcap::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; font-weight: inherit; font-family: inherit; color: inherit; }
+    h1, h2, h3, h4 { letter-spacing: -0.01em; }
+    h2 { font-weight: 700; }
+    main > article { border-radius: 1rem; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 8px 24px -12px rgba(17, 24, 39, 0.08); }
+    #paper-container > header { border-radius: 1.25rem; box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 32px -16px rgba(17, 24, 39, 0.12); }
+    .font-mono { letter-spacing: 0.01em; }
   </style>
 </head>
 
@@ -3684,7 +3696,7 @@
 
       // 起動時の書体反映（保存値、既定は明朝）
       window.__quietInit = true;
-      document.querySelector(`.font-preset-btn[data-font-preset="${prefs.preset || 'serif'}"]`)?.click();
+      document.querySelector(`.font-preset-btn[data-font-preset="${prefs.preset || 'sans'}"]`)?.click();
       window.__quietInit = false;
 
       // テキスト保存・論文の全文ダウンロード
