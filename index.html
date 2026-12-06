@@ -16,7 +16,7 @@
   <!-- Google Fonts: Source Serif 4, Shippori Mincho B1, Zen Old Mincho, Plus Jakarta Sans, IBM Plex Sans JP, BIZ UDPGothic, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=BIZ+UDPGothic:wght@400;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=BIZ+UDPGothic:wght@400;700&family=Shippori+Mincho+B1:wght@500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
   <!-- Bootstrap Icons Latest Version (v1.13.2) -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1/font/bootstrap-icons.min.css" />
@@ -34,9 +34,9 @@
       theme: {
         extend: {
           fontFamily: {
-            serif: ['"Noto Serif JP"', '"Source Serif 4"', 'Georgia', 'serif'],
+            serif: ['"Shippori Mincho B1"', '"Noto Serif JP"', '"Source Serif 4"', 'Georgia', 'serif'],
             latinSerif: ['"Source Serif 4"', '"Shippori Mincho B1"', 'Georgia', 'serif'],
-            sans: ['"Noto Sans JP"', '"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Zen Kaku Gothic New"', '"Noto Sans JP"', '"Plus Jakarta Sans"', 'sans-serif'],
             universal: ['"BIZ UDPGothic"', '"IBM Plex Sans JP"', 'sans-serif'],
             mono: ['"JetBrains Mono"', 'monospace'],
           },
@@ -103,7 +103,7 @@
     }
 
     h1, h2, h3, h4, .font-serif {
-      font-family: "Noto Serif JP", "Source Serif 4", Georgia, serif;
+      font-family: "Shippori Mincho B1", "Noto Serif JP", "Source Serif 4", Georgia, serif;
       line-height: 1.5;
       letter-spacing: 0.005em;
     }
@@ -733,7 +733,7 @@
             <li><a href="#sec-6" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">6. 次世代「Ore UI 2.0」設計仕様</a></li>
             <li><a href="#sec-7" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">7. 考察・妥当性への脅威・結論</a></li>
             <li><a href="#sec-8" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">8. よくある質問（厳選8問）</a></li>
-            <li><a href="#sec-9" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">9. 参考文献・関連資料 (26件)</a></li>
+            <li><a href="#sec-9" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">9. 参考文献・関連資料 (28件)</a></li>
             <li><a href="#sec-10" class="toc-link block px-2.5 py-1.5 rounded-lg text-stone-600 dark:text-slate-400 hover:bg-journal-subtle dark:hover:bg-scholarDark-subtle transition-colors">10. 出典の検証記録・改訂履歴</a></li>
           </ul>
         </nav>
@@ -966,6 +966,13 @@
               </p>
             </div>
           </div>
+          <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mt-10 mb-4">2.3 公式資料の再確認（2026年12月6日時点の記録）</h3>
+          <p class="text-sm sm:text-[0.95rem] text-stone-700 dark:text-slate-300 leading-[1.9] mb-3">本稿の最終確認として、以下の公式資料の記述を読み直した。ここに記すのは資料に書かれている内容であり、性能差や修正の効果を独立に検証したものではない。</p>
+          <ul class="list-disc pl-5 space-y-2.5 text-sm sm:text-[0.95rem] text-stone-700 dark:text-slate-300 leading-[1.85]">
+            <li>GitHubの公開リポジトリ Mojang/ore-ui は、ReactとTypeScriptを基盤とするツール群として説明されている。主要パッケージは <code class="font-mono text-xs">@react-facet</code>（Observableベースの状態管理）で、<code class="font-mono text-xs">@mojang/react-gamepad</code> は「coming soon」と記載されていた。ライセンスは MIT と表示されている<button data-cite="ORE-UI-REPO" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[2]</button>。（閲覧は2026年11月9日の保存コピーによる）</li>
+            <li>React Facet の公式ドキュメントは、UIの各部分が自分に関係する状態だけを購読し、その部分が変わったときだけ更新される仕組みを説明している。性能の数値はそのページには示されていない<button data-cite="REACT-FACET-DOCS" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[28]</button>。</li>
+            <li>公式のPreview 26.70.23記事（2026年11月3日）には、Ore UIの操作不能、メモリリーク、画面読み込みの修正項目が挙げられている<button data-cite="PREVIEW-26-70-23" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[27]</button>。</li>
+          </ul>
         </article>
 
         <!-- SECTION 3: Mathematical Models and Illustrative Parameters (KaTeX) -->
@@ -1770,7 +1777,7 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-journal-border dark:border-scholarDark-border">
             <h2 class="font-serif font-bold text-xl sm:text-2xl">
-              9. 参考文献・関連資料（全26件、一次資料・二次資料・方法論を区分）
+              9. 参考文献・関連資料（全28件、一次資料・二次資料・方法論を区分）
             </h2>
             <div class="flex flex-wrap gap-1.5" role="group" aria-label="参考文献種別フィルタ">
               <button data-ref-cat="all" class="ref-cat-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-700 text-white transition-colors" aria-pressed="true">全て <span data-ref-count="all"></span></button>
@@ -3751,6 +3758,51 @@
       } else {
         document.querySelectorAll('.reveal-section').forEach(el => el.classList.add('is-visible'));
       }
+
+      // 章ごとの読了チェック（この端末のブラウザにのみ保存。外部送信なし）
+      (function initSectionRead() {
+        const KEY = 'ore-ui-read-sections';
+        const articles = [...document.querySelectorAll('main > article[id^="sec-"]')];
+        if (!articles.length) return;
+        let readSet = [];
+        try { readSet = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { readSet = []; }
+        const saveRead = () => { try { localStorage.setItem(KEY, JSON.stringify(readSet)); } catch (e) {} };
+
+        const rt = document.getElementById('reading-time');
+        const countEl = document.createElement('span');
+        countEl.id = 'read-count';
+        countEl.className = 'ml-2 text-stone-500 dark:text-slate-400';
+        if (rt && rt.parentElement) rt.parentElement.appendChild(countEl);
+
+        const btns = [];
+        function refresh() {
+          btns.forEach(({ btn, id }) => {
+            const done = readSet.includes(id);
+            btn.setAttribute('aria-pressed', String(done));
+            btn.textContent = done ? '読了 ✓' : '未読';
+            btn.className = 'sec-read-btn px-2 py-0.5 rounded-md text-[11px] font-mono border transition-colors ' +
+              (done ? 'border-emerald-700/40 bg-emerald-700/10 text-emerald-800 dark:text-emerald-300'
+                    : 'border-journal-border dark:border-slate-700 hover:bg-journal-subtle dark:hover:bg-slate-800 text-stone-500 dark:text-slate-400');
+          });
+          if (countEl) countEl.textContent = `（読了チェック ${readSet.length}/${articles.length}章）`;
+        }
+
+        articles.forEach(article => {
+          const host = article.querySelector('[data-copy-sec]')?.parentElement;
+          if (!host) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = 'この章を読み終えたら押す（この端末に保存）';
+          btns.push({ btn, id: article.id });
+          btn.addEventListener('click', () => {
+            const idx = readSet.indexOf(article.id);
+            if (idx >= 0) readSet.splice(idx, 1); else readSet.push(article.id);
+            saveRead(); refresh();
+          });
+          host.insertBefore(btn, host.firstChild);
+        });
+        refresh();
+      })();
 
       // 読了率：本文（main）の範囲に対するスクロール位置の割合を、上部バーと右下のパーセント表示に反映
       const readingBar = document.getElementById('reading-progress');
