@@ -973,6 +973,15 @@
             <li>React Facet の公式ドキュメントは、UIの各部分が自分に関係する状態だけを購読し、その部分が変わったときだけ更新される仕組みを説明している。性能の数値はそのページには示されていない<button data-cite="REACT-FACET-DOCS" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[28]</button>。</li>
             <li>公式のPreview 26.70.23記事（2026年11月3日）には、Ore UIの操作不能、メモリリーク、画面読み込みの修正項目が挙げられている<button data-cite="PREVIEW-26-70-23" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[27]</button>。</li>
           </ul>
+          <h3 class="font-serif font-bold text-lg text-stone-900 dark:text-white mt-10 mb-4">2.4 React Facet の API 概要（公式ドキュメントの要約）</h3>
+          <p class="text-sm sm:text-[0.95rem] text-stone-700 dark:text-slate-300 leading-[1.9] mb-3">公式ドキュメントに書かれている範囲で、主要な概念を整理する。ここでの記述は説明であり、性能評価ではない<button data-cite="REACT-FACET-DOCS" class="cite-ref bg-stone-200/80 dark:bg-slate-800 ml-1">[28]</button>。</p>
+          <ul class="list-disc pl-5 space-y-2.5 text-sm sm:text-[0.95rem] text-stone-700 dark:text-slate-300 leading-[1.85]">
+            <li><strong>状態管理の部品</strong>：標準Reactのフックに対応するものとして、<code class="font-mono text-xs">useFacetState</code>（useState相当）、<code class="font-mono text-xs">useFacetEffect</code>（useEffect相当）、<code class="font-mono text-xs">useFacetMemo</code>（useMemo相当）などがある。</li>
+            <li><strong>描画の条件分岐・リスト</strong>：<code class="font-mono text-xs">Mount</code>（真偽のfacetで子要素を出し分ける）、<code class="font-mono text-xs">Map</code>（配列のfacetからリストを描く）、<code class="font-mono text-xs">With</code>（再描画の範囲を絞る）が用意されている。</li>
+            <li><strong>fast-*要素</strong>：facetをpropsに直接渡せる要素（fast-div、fast-text など）があり、facet経由の更新はReactの差分照合を通らないと説明されている。ただしページは、静的な内容や非facetのpropsなら通常のHTML要素で十分だとも述べている。</li>
+            <li><strong>等価判定</strong>：<code class="font-mono text-xs">strictEqualityCheck</code> や <code class="font-mono text-xs">shallowObjectEqualityCheck</code> などがあり、オブジェクトや配列を派生させるときの不要な更新を防ぐために使う。</li>
+            <li><strong>未記載の事項</strong>：Observableそのものの詳しい定義や、fast-*要素の具体的な作成手順は、このページには書かれていない。</li>
+          </ul>
         </article>
 
         <!-- SECTION 3: Mathematical Models and Illustrative Parameters (KaTeX) -->
@@ -1947,6 +1956,8 @@
                 <tr><td class="p-3 font-mono">25</td><td class="p-3">NN/g: Legibility, Readability, and Comprehension (2015)</td><td class="p-3">UX解説</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.nngroup.com/articles/legibility-readability-comprehension/" target="_blank" rel="noopener noreferrer">https://www.nngroup.com/articles/legibility-readability-comprehension/</a></td><td class="p-3 ref-status-ok">本文確認</td></tr>
                 <tr><td class="p-3 font-mono">26</td><td class="p-3">NN/g: Typography for Glanceable Reading (2017)</td><td class="p-3">UX解説</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.nngroup.com/articles/glanceable-fonts/" target="_blank" rel="noopener noreferrer">https://www.nngroup.com/articles/glanceable-fonts/</a></td><td class="p-3 ref-status-ok">本文確認（研究の制約も確認）</td></tr>
                 <tr><td class="p-3 font-mono">27</td><td class="p-3">Minecraft Bedrock Edition 26.40 Changelog</td><td class="p-3">Mojang公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://feedback.minecraft.net/hc/en-us/articles/47787720931213-Minecraft-Bedrock-Edition-26-40" target="_blank" rel="noopener noreferrer">https://feedback.minecraft.net/hc/en-us/articles/47787720931213-Minecraft-Bedrock-Edition-26-40</a></td><td class="p-3 ref-status-ok">本文確認（26.40の記録として）</td></tr>
+                <tr><td class="p-3 font-mono">28</td><td class="p-3">Minecraft Preview 26.70.23（公式記事）</td><td class="p-3">Mojang公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://www.minecraft.net/en-us/article/minecraft-preview-26-70-23" target="_blank" rel="noopener noreferrer">https://www.minecraft.net/en-us/article/minecraft-preview-26-70-23</a></td><td class="p-3 ref-status-ok">本文確認（修正項目の記載のみ。効果は未検証）</td></tr>
+                <tr><td class="p-3 font-mono">29</td><td class="p-3">React Facet 公式ドキュメント（概要・API）</td><td class="p-3">Mojang公式</td><td class="p-3"><a class="text-emerald-700 dark:text-emerald-400 hover:underline break-all" href="https://react-facet.mojang.com/docs/api/overview" target="_blank" rel="noopener noreferrer">https://react-facet.mojang.com/docs/api/overview</a></td><td class="p-3 ref-status-ok">本文確認（性能数値は記載なし）</td></tr>
               </tbody>
             </table>
           </div>
@@ -3706,6 +3717,10 @@
           entries.forEach(en => {
             if (en.isIntersecting) {
               tocLinks.forEach(l => l.classList.toggle('toc-active', l.getAttribute('href') === '#' + en.target.id));
+              // 上部ヘッダーに、いま読んでいる章の見出しを表示
+              const kicker = document.getElementById('masthead-kicker');
+              const heading = en.target.querySelector('h2');
+              if (kicker && heading) kicker.textContent = '現在の章：' + heading.textContent.trim().replace(/\s+/g, ' ');
             }
           });
         }, { rootMargin: '-35% 0px -55% 0px' });
