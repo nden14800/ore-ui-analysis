@@ -861,7 +861,7 @@
             </p>
 
             <div class="rounded-xl bg-[#070B14] border border-slate-800 p-3 sm:p-4 overflow-x-auto shadow-inner">
-              <svg id="pipeline-svg" viewBox="0 0 920 248" class="w-full min-w-[720px] h-auto" role="img" aria-label="フレーム予算ウォーターフォール解析図"></svg>
+              <div id="pipeline-chart" class="w-full" style="height:280px" role="img" aria-label="フレーム予算の段階別所要時間グラフ（16.67ms基準線つき）"></div>
             </div>
 
             <!-- Interactive Stage Telemetry Inspector Panel -->
@@ -2460,7 +2460,8 @@
       /* =====================================================================
          6. Interactive Frame-Budget Waterfall & Bus-Architecture Profiler (Fig. 1)
          ===================================================================== */
-      const pipelineSvg = document.getElementById('pipeline-svg');
+      const pipelineChartEl = document.getElementById('pipeline-chart');
+      let pipelineChart = null;
       const stageInspectorPanel = document.getElementById('stage-inspector-panel');
       const pipeBtns = document.querySelectorAll('.pipe-btn');
       let currentPipeMode = 'ore1';
@@ -2593,73 +2594,77 @@
         currentPipeMode = mode;
         currentSelectedStageIdx = selectedIdx;
         const cfg = pipelineConfigs[mode];
-        if (!cfg || !pipelineSvg) return;
+        if (!cfg || !pipelineChartEl || typeof echarts === 'undefined') return;
 
-        const chartLeft = 225;
-        const chartWidth = 655;
-        const budgetX = chartLeft + (16.67 / cfg.maxScaleMs) * chartWidth;
-
-        let svg = `
-          <defs>
-            <pattern id="waterfall-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(148,163,184,0.07)" stroke-width="1"/>
-            </pattern>
-          </defs>
-          <rect width="920" height="248" rx="12" fill="url(#waterfall-grid)" />
-
-          <!-- Header Telemetry Strip -->
-          <rect x="16" y="12" width="888" height="28" rx="7" fill="#0F172A" stroke="${cfg.badgeColor}" stroke-width="1.2" />
-          <circle cx="32" cy="26" r="4.5" fill="${cfg.badgeColor}" />
-          <text x="45" y="30" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${cfg.headerTitle}</text>
-
-          <!-- Timeline Axis Header -->
-          <text x="24" y="58" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">PIPELINE STAGE (CLICK TO INSPECT)</text>
-          <text x="${chartLeft}" y="58" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10">0 ms</text>
-          <text x="${budgetX}" y="58" text-anchor="middle" fill="#34D399" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">16.67 ms (60Hz Budget)</text>
-          <text x="${chartLeft + chartWidth}" y="58" text-anchor="end" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10">${cfg.maxScaleMs} ms</text>
-
-          <!-- Vertical 16.67ms Deadline Line -->
-          <line x1="${budgetX}" y1="64" x2="${budgetX}" y2="232" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 3" />
-        `;
-
-        cfg.stages.forEach((st, idx) => {
-          const rowY = 68 + idx * 41;
-          const isSelected = idx === selectedIdx;
-          const barW = Math.max(14, Math.min(chartWidth - 65, (st.ms / cfg.maxScaleMs) * chartWidth));
-
-          svg += `
-            <g class="pipeline-stage-row cursor-pointer" data-stage-idx="${idx}">
-              <rect x="16" y="${rowY}" width="888" height="35" rx="8" fill="${isSelected ? 'rgba(16, 185, 129, 0.14)' : 'rgba(15, 23, 42, 0.72)'}" stroke="${isSelected ? cfg.accentColor : '#1E293B'}" stroke-width="${isSelected ? '1.6' : '1'}" />
-              <text x="28" y="${rowY + 21}" fill="${isSelected ? '#FFFFFF' : '#CBD5E1'}" font-family="Plus Jakarta Sans, IBM Plex Sans JP, sans-serif" font-size="11.5" font-weight="700">${st.name}</text>
-
-              <!-- Track Background -->
-              <rect x="${chartLeft}" y="${rowY + 9}" width="${chartWidth}" height="17" rx="4" fill="#090D16" />
-
-              <!-- Latency Bar -->
-              <rect x="${chartLeft}" y="${rowY + 9}" width="${barW}" height="17" rx="4" fill="${st.barColor}" />
-
-              <!-- Millisecond Label -->
-              <text x="${chartLeft + barW + 8}" y="${rowY + 21.5}" fill="#F8FAFC" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${st.ms.toFixed(1)} ms</text>
-            </g>
-          `;
-        });
-
-        pipelineSvg.innerHTML = svg;
-
-        pipelineSvg.querySelectorAll('.pipeline-stage-row').forEach(row => {
-          row.setAttribute('role', 'button');
-          row.setAttribute('tabindex', '0');
-          row.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              row.dispatchEvent(new Event('click'));
+        if (!pipelineChart) {
+          pipelineChart = echarts.init(pipelineChartEl);
+          pipelineChart.on('click', p => {
+            if (p.componentType === 'series' && typeof p.dataIndex === 'number') {
+              renderPipelineSvg(currentPipeMode, p.dataIndex);
             }
           });
-          row.addEventListener('click', () => {
-            const idx = parseInt(row.getAttribute('data-stage-idx'), 10);
-            renderPipelineSvg(currentPipeMode, idx);
-          });
-        });
+          window.addEventListener('resize', () => pipelineChart && pipelineChart.resize());
+        }
+
+        const data = cfg.stages.map((st, idx) => ({
+          value: st.ms,
+          itemStyle: {
+            color: st.barColor,
+            borderRadius: [0, 4, 4, 0],
+            borderColor: cfg.accentColor,
+            borderWidth: idx === selectedIdx ? 2 : 0
+          }
+        }));
+
+        pipelineChart.setOption({
+          backgroundColor: 'transparent',
+          title: {
+            text: cfg.headerTitle,
+            left: 12,
+            top: 8,
+            textStyle: { color: '#F8FAFC', fontSize: 12, fontWeight: 700, fontFamily: 'JetBrains Mono, monospace' }
+          },
+          grid: { left: 215, right: 90, top: 48, bottom: 36 },
+          xAxis: {
+            type: 'value',
+            min: 0,
+            max: cfg.maxScaleMs,
+            name: 'ms（例示値）',
+            nameLocation: 'end',
+            nameTextStyle: { color: '#94A3B8', fontSize: 10 },
+            axisLabel: { color: '#94A3B8', fontSize: 10, fontFamily: 'JetBrains Mono, monospace' },
+            splitLine: { lineStyle: { color: 'rgba(148,163,184,0.12)' } }
+          },
+          yAxis: {
+            type: 'category',
+            inverse: true,
+            data: cfg.stages.map(s => s.name),
+            axisLabel: { color: '#CBD5E1', fontSize: 11, fontWeight: 700 },
+            axisLine: { show: false },
+            axisTick: { show: false }
+          },
+          tooltip: { trigger: 'item', formatter: p => `${p.name}<br/>例示値: ${p.value.toFixed(1)} ms` },
+          series: [{
+            type: 'bar',
+            barWidth: 16,
+            data,
+            label: {
+              show: true,
+              position: 'right',
+              color: '#F8FAFC',
+              fontFamily: 'JetBrains Mono, monospace',
+              fontWeight: 700,
+              formatter: p => `${p.value.toFixed(1)} ms`
+            },
+            markLine: {
+              symbol: 'none',
+              silent: true,
+              label: { formatter: '16.67 ms（60Hz）', color: '#34D399', position: 'end', fontSize: 10 },
+              lineStyle: { color: '#10B981', type: 'dashed', width: 1.5 },
+              data: [{ xAxis: 16.67 }]
+            }
+          }]
+        }, true);
 
         const activeStage = cfg.stages[selectedIdx] || cfg.stages[0];
         if (stageInspectorPanel && activeStage) {
