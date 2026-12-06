@@ -215,15 +215,10 @@
 
     /* FAQ Accordion */
     .faq-content {
-      display: grid;
-      grid-template-rows: 0fr;
-      transition: grid-template-rows 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: none;
     }
     .faq-item.open .faq-content {
-      grid-template-rows: 1fr;
-    }
-    .faq-inner {
-      overflow: hidden;
+      display: block;
     }
     .faq-item.open .faq-chevron {
       transform: rotate(180deg);
@@ -3691,6 +3686,30 @@
       } else {
         document.querySelectorAll('.reveal-section').forEach(el => el.classList.add('is-visible'));
       }
+
+      // 読了率：本文（main）の範囲に対するスクロール位置の割合を、上部バーと右下のパーセント表示に反映
+      const readingBar = document.getElementById('reading-progress');
+      const readingPctPill = document.getElementById('reading-pct-pill');
+      const readingMain = document.querySelector('main');
+      let readingTicking = false;
+      function updateReadingProgress() {
+        readingTicking = false;
+        if (!readingMain) return;
+        const top = readingMain.getBoundingClientRect().top + window.scrollY;
+        const span = readingMain.offsetHeight - window.innerHeight;
+        const raw = span > 0 ? (window.scrollY - top) / span : (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2 ? 1 : 0);
+        const pct = Math.round(Math.min(1, Math.max(0, raw)) * 100);
+        if (readingBar) readingBar.style.width = pct + '%';
+        if (readingPctPill) readingPctPill.textContent = pct + '%';
+      }
+      function requestReadingUpdate() {
+        if (readingTicking) return;
+        readingTicking = true;
+        requestAnimationFrame(updateReadingProgress);
+      }
+      window.addEventListener('scroll', requestReadingUpdate, { passive: true });
+      window.addEventListener('resize', requestReadingUpdate);
+      updateReadingProgress();
 
       renderAllCharts();
       window.addEventListener('resize', resizeAllCharts);
